@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { beats, contactLinks, genres, formatPrice, formatTime, licenses, producer, services, type Beat } from './data';
-import { HeroVisualizer, useBass, useSpotlight } from './motion';
+import { FireProgress, HeroVisualizer, useBass, useSpotlight } from './motion';
 import { usePlayer } from './player';
 import {
     CartIcon,
     CloseIcon,
     EqBars,
     ExitArrow,
-    FlameProgress,
     InstagramIcon,
     MailIcon,
     NextIcon,
@@ -457,8 +456,8 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat) => void }) {
     const d = duration || current.duration;
     return (
         <div ref={ref} className={`player-bar ${playing ? 'player-bar--on' : ''}`}>
-            {/* fiammette di avanzamento su mobile, appoggiate sul bordo superiore */}
-            <FlameProgress progress={time / d} onSeek={seek} className="flames--mobile" />
+            {/* miccia che brucia su mobile, appoggiata sul bordo superiore */}
+            <FireProgress progress={time / d} onSeek={seek} className="fire--mobile" />
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
                 <div className="flex items-center gap-1">
                     <button onClick={prev} className="p-2 text-cream/70 hover:text-cream" aria-label="Precedente">
@@ -482,7 +481,7 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat) => void }) {
                 </div>
                 <span className="hidden w-10 text-right text-xs tabular-nums text-cream/50 sm:block">{formatTime(time)}</span>
                 <div className="hidden min-w-0 flex-1 sm:block">
-                    <FlameProgress progress={time / d} onSeek={seek} />
+                    <FireProgress progress={time / d} onSeek={seek} />
                 </div>
                 <span className="hidden w-10 text-xs tabular-nums text-cream/50 sm:block">{formatTime(d)}</span>
                 <label className="hidden items-center gap-2 text-cream/60 lg:flex">
