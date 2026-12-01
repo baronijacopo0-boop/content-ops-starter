@@ -1,4 +1,4 @@
-import { useId, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 
 type IconProps = { className?: string };
 
@@ -148,3 +148,48 @@ export const EqBars = ({ playing }: { playing: boolean }) => (
         <i />
     </span>
 );
+
+// Barra di avanzamento a fiammette: quelle già ascoltate sono accese e tremolano,
+// la fiamma di testa è più grande. Il numero di fiamme si adatta alla larghezza.
+const FLAME = 'M12 1.5c.9 5.2 6.8 8 6.8 16.2A6.8 6.8 0 0 1 5.2 17.7c0-3.6 1.7-5.6 2.9-8.4.8 2.6 1.9 3.6 2.9 3.8-.9-4.6.1-8.6 1-11.6z';
+const CORE = 'M12 13.5c.5 2.7 3.4 4 3.4 7.4a3.4 3.4 0 0 1-6.8 0c0-1.7.9-2.8 1.6-4 .4 1.1.9 1.6 1.4 1.7-.3-2 .1-3.6.4-5.1z';
+
+export function FlameProgress({ progress, onSeek, className = '' }: { progress: number; onSeek?: (fraction: number) => void; className?: string }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [count, setCount] = useState(24);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(([entry]) => setCount(Math.min(90, Math.max(8, Math.floor(entry.contentRect.width / 20)))));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+    const lit = Math.min(count, Math.round(Math.max(0, Math.min(1, progress)) * count));
+    const handle = (e: MouseEvent<HTMLDivElement>) => {
+        if (!onSeek) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        onSeek((e.clientX - r.left) / r.width);
+    };
+    return (
+        <div
+            ref={ref}
+            onClick={handle}
+            className={`flames ${onSeek ? 'cursor-pointer' : ''} ${className}`}
+            role="slider"
+            aria-label="Avanzamento"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+        >
+            {Array.from({ length: count }, (_, i) => {
+                const state = i < lit - 1 ? 'flame--lit' : i === lit - 1 ? 'flame--lit flame--head' : '';
+                return (
+                    <svg key={i} viewBox="0 0 24 26" className={`flame ${state}`} style={{ animationDelay: `${-((i * 173) % 900)}ms` }} aria-hidden="true">
+                        <path d={FLAME} className="flame__body" />
+                        <path d={CORE} className="flame__core" />
+                    </svg>
+                );
+            })}
+        </div>
+    );
+}

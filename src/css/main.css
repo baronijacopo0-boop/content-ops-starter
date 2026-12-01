@@ -449,6 +449,63 @@
         accent-color: #8ef926;
     }
 
+    /* Player: alone verde che pulsa sul kick */
+    .jsf .player-bar {
+        --bass: 0;
+    }
+    .jsf .player-bar--on {
+        box-shadow: 0 -10px calc(24px + var(--bass) * 50px) rgba(142, 249, 38, calc(0.06 + var(--bass) * 0.3));
+    }
+
+    /* Barra di avanzamento a fiammette */
+    .jsf .flames {
+        @apply flex h-9 w-full min-w-0 items-end justify-between gap-[2px];
+        contain: inline-size; /* la larghezza non dipende dal numero di fiamme */
+    }
+    .jsf .flame {
+        @apply h-full min-w-0 flex-1;
+        max-width: 24px;
+        transform-origin: 50% 100%;
+        scale: 0.55;
+        transition: scale 0.25s ease-out;
+    }
+    .jsf .flame__body {
+        fill: rgba(251, 245, 224, 0.22);
+        transition: fill 0.25s;
+    }
+    .jsf .flame__core {
+        fill: transparent;
+    }
+    .jsf .flame--lit {
+        scale: 0.8 calc(0.8 + var(--bass) * 0.6);
+        filter: drop-shadow(0 0 3px rgba(142, 249, 38, 0.75));
+        animation: flicker 0.8s ease-in-out infinite alternate;
+    }
+    .jsf .flame--lit .flame__body {
+        fill: #8ef926;
+    }
+    .jsf .flame--lit .flame__core {
+        fill: #e4ffc2;
+    }
+    .jsf .flame--head {
+        scale: 1.15 calc(1.15 + var(--bass) * 0.8);
+        filter: drop-shadow(0 0 6px #8ef926) drop-shadow(0 0 14px rgba(142, 249, 38, 0.6));
+        animation-duration: 0.35s;
+    }
+    .jsf .flames:hover .flame:not(.flame--lit) .flame__body {
+        fill: rgba(251, 245, 224, 0.28);
+    }
+    .jsf .flames--mobile {
+        @apply absolute inset-x-0 h-7 px-2;
+        top: -26px;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+    }
+    @media (min-width: 640px) {
+        .jsf .flames--mobile {
+            display: none;
+        }
+    }
+
     /* Hero */
     .jsf .hero-grid {
         @apply absolute inset-0;
@@ -601,6 +658,11 @@
     .jsf .eq--on i:nth-child(4) { animation-delay: -0.15s; }
 }
 
+@keyframes flicker {
+    0% { transform: skewX(-6deg) scaleY(0.9); }
+    50% { transform: skewX(3deg) scaleY(1.06); }
+    100% { transform: skewX(6deg) scaleY(0.95); }
+}
 @keyframes eq {
     from { transform: scaleY(0.2); }
     to { transform: scaleY(1); }

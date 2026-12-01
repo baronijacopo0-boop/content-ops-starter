@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { beats, contactLinks, genres, formatPrice, formatTime, licenses, producer, services, type Beat } from './data';
-import { HeroVisualizer, useSpotlight } from './motion';
+import { HeroVisualizer, useBass, useSpotlight } from './motion';
 import { usePlayer } from './player';
 import {
     CartIcon,
     CloseIcon,
     EqBars,
     ExitArrow,
+    FlameProgress,
     InstagramIcon,
     MailIcon,
     NextIcon,
@@ -451,10 +452,13 @@ export function Footer() {
 
 export function PlayerBar({ onBuy }: { onBuy: (b: Beat) => void }) {
     const { current, playing, time, duration, toggle, seek, next, prev, volume, setVolume } = usePlayer();
+    const ref = useBass<HTMLDivElement>();
     if (!current) return null;
     const d = duration || current.duration;
     return (
-        <div className="player-bar">
+        <div ref={ref} className={`player-bar ${playing ? 'player-bar--on' : ''}`}>
+            {/* fiammette di avanzamento su mobile, appoggiate sul bordo superiore */}
+            <FlameProgress progress={time / d} onSeek={seek} className="flames--mobile" />
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
                 <div className="flex items-center gap-1">
                     <button onClick={prev} className="p-2 text-cream/70 hover:text-cream" aria-label="Precedente">
@@ -470,12 +474,15 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat) => void }) {
                 <div className="min-w-0 sm:w-40">
                     <p className="truncate font-display text-sm font-bold uppercase text-cream">{current.title}</p>
                     <p className="text-[11px] uppercase tracking-wider text-cream/50">
-                        {current.bpm} BPM · {current.key}
+                        <span className="sm:hidden tabular-nums text-neon">
+                            {formatTime(time)} / {formatTime(d)} ·{' '}
+                        </span>
+                        {current.bpm} BPM<span className="hidden sm:inline"> · {current.key}</span>
                     </p>
                 </div>
                 <span className="hidden w-10 text-right text-xs tabular-nums text-cream/50 sm:block">{formatTime(time)}</span>
-                <div className="hidden flex-1 sm:block">
-                    <Waveform peaks={current.peaks} progress={time / d} onSeek={seek} className="h-9" bars={120} />
+                <div className="hidden min-w-0 flex-1 sm:block">
+                    <FlameProgress progress={time / d} onSeek={seek} />
                 </div>
                 <span className="hidden w-10 text-xs tabular-nums text-cream/50 sm:block">{formatTime(d)}</span>
                 <label className="hidden items-center gap-2 text-cream/60 lg:flex">
@@ -495,16 +502,6 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat) => void }) {
                     <CartIcon />
                     <span>{formatPrice(current.priceFrom)}</span>
                 </button>
-            </div>
-            {/* barra di avanzamento su mobile */}
-            <div
-                className="absolute inset-x-0 top-0 h-1 cursor-pointer bg-cream/10 sm:hidden"
-                onClick={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    seek((e.clientX - r.left) / r.width);
-                }}
-            >
-                <div className="h-full bg-neon" style={{ width: `${(time / d) * 100}%` }} />
             </div>
         </div>
     );

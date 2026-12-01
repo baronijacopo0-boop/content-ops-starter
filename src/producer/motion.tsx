@@ -122,3 +122,27 @@ export function Marquee({ items }: { items: string[] }) {
         </div>
     );
 }
+
+// Scrive --bass (0-1) sull'elemento mentre suona un beat: lo usano le fiammette del player
+export function useBass<T extends HTMLElement>() {
+    const { getSpectrum, playing } = usePlayer();
+    const ref = useRef<T>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || !playing) return;
+        let raf = 0;
+        const tick = () => {
+            raf = requestAnimationFrame(tick);
+            const data = getSpectrum();
+            if (!data) return;
+            const bass = (data[0] + data[1] + data[2]) / (3 * 255);
+            el.style.setProperty('--bass', (bass * bass).toFixed(3));
+        };
+        tick();
+        return () => {
+            cancelAnimationFrame(raf);
+            el.style.setProperty('--bass', '0');
+        };
+    }, [playing, getSpectrum]);
+    return ref;
+}
