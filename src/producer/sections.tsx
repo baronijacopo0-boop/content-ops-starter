@@ -24,6 +24,7 @@ const navLinks = [
     { href: '#beat', label: 'Beat' },
     { href: '#licenze', label: 'Licenze' },
     { href: '#servizi', label: 'Servizi' },
+    { href: '#prenota', label: 'Prenota' },
     { href: '#chi-sono', label: 'Chi sono' },
     { href: '#contatti', label: 'Contatti' }
 ];
@@ -136,7 +137,7 @@ export function Hero() {
     );
 }
 
-function SectionTitle({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
+export function SectionTitle({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
     return (
         <div className="reveal mb-12 max-w-2xl">
             <p className="eyebrow mb-4">
@@ -286,7 +287,7 @@ export function Services() {
                         <span className="font-display text-sm text-neon">0{i + 1}</span>
                         <h3 className="mt-4 font-display text-2xl font-bold uppercase text-cream">{s.title}</h3>
                         <p className="mt-3 text-cream/60">{s.text}</p>
-                        <a href="#contatti" className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 group-hover:text-neon">
+                        <a href={s.title === 'Mix & Master' ? '#prenota' : '#contatti'} className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 group-hover:text-neon">
                             Richiedi <ExitArrow className="h-4 w-4" />
                         </a>
                     </div>
@@ -350,7 +351,7 @@ function Socials() {
     );
 }
 
-const requestTypes = ['Licenza beat', 'Beat su misura', 'Mix & Master', 'Collab', 'Altro'];
+const requestTypes = ['Licenza beat', 'Beat su misura', 'Session di rec', 'Mix & Master', 'Collab', 'Altro'];
 
 export function Contact() {
     const [form, setForm] = useState({ name: '', artist: '', type: requestTypes[0], message: '' });

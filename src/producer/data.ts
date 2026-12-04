@@ -141,3 +141,53 @@ export const contactLinks = (message: string, subject = 'Info beat') => {
         instagram: `https://ig.me/m/${instagram}`
     };
 };
+
+// ---------------------------------------------------------------------------
+// Prenotazioni studio (session di rec, mix, mix & master).
+// TODO: prezzi, orari e giorni proposti da me: correggili con i tuoi.
+// ---------------------------------------------------------------------------
+export type StudioService = {
+    id: 'rec' | 'mix' | 'mixmaster';
+    name: string;
+    short: string;
+    text: string;
+    perks: string[];
+};
+
+export const studio = {
+    services: [
+        {
+            id: 'rec',
+            name: 'Session di rec',
+            short: 'Rec',
+            text: 'Registri in studio con me al banco: voce, doppie e adlib, con il beat già pronto o da costruire insieme.',
+            perks: ['Fonico incluso', 'Take e comping', 'File della session a fine giornata']
+        },
+        {
+            id: 'mix',
+            name: 'Mix',
+            short: 'Mix',
+            text: 'Mi mandi le tracce, ti restituisco il pezzo pulito, largo e con la voce davanti.',
+            perks: ['2 revisioni incluse', 'Tuning della voce', 'Consegna in WAV']
+        },
+        {
+            id: 'mixmaster',
+            name: 'Mix & Master',
+            short: 'Mix & Master',
+            text: 'Il pacchetto completo: mix e master pronto per Spotify, Apple Music e YouTube.',
+            perks: ['2 revisioni incluse', 'Master per le piattaforme', 'Consegna in WAV + MP3']
+        }
+    ] as StudioService[],
+    // Pacchetti orari della session di rec: ore → prezzo
+    recPackages: [
+        { hours: 2, price: 50 },
+        { hours: 4, price: 90 },
+        { hours: 8, price: 160, label: 'Giornata' }
+    ],
+    mixPrice: 60, // a brano
+    mixMasterPrice: 80, // a brano
+    recAddMixMaster: 70, // Mix & Master aggiunto a una session (a brano)
+    slots: ['10:00', '14:00', '17:00', '20:00'],
+    closedWeekdays: [0] as number[], // 0 = domenica
+    daysAhead: 28
+};

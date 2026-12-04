@@ -428,6 +428,36 @@
         @apply border-neon bg-neon/10;
     }
 
+    .jsf .booking-tab {
+        @apply bg-ink p-3 text-left text-cream/70 sm:p-6 transition-colors hover:bg-[#0d1408] hover:text-cream;
+    }
+    .jsf .booking-tab--on {
+        @apply bg-[#0a1006] text-cream;
+        box-shadow: inset 0 -3px 0 #8ef926;
+    }
+    .jsf .booking-panel {
+        animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .jsf .booking-days {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(142, 249, 38, 0.4) transparent;
+    }
+    .jsf .day {
+        @apply flex w-16 shrink-0 flex-col items-center gap-1 border border-cream/15 py-3 text-cream/70 transition-all hover:border-cream/40 hover:text-cream;
+    }
+    .jsf .day--on {
+        @apply border-neon bg-neon text-ink hover:text-ink;
+        box-shadow: 0 0 22px rgba(142, 249, 38, 0.45);
+    }
+    .jsf .booking-total {
+        display: inline-block;
+        animation: total-pop 0.35s ease-out;
+        text-shadow: 0 0 24px rgba(142, 249, 38, 0.45);
+    }
+    .jsf .capitalize-first::first-letter {
+        text-transform: uppercase;
+    }
+
     .jsf .stat-label {
         @apply text-[11px] uppercase tracking-[0.2em] text-cream/40;
     }
@@ -665,6 +695,10 @@
 @keyframes slide-up {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
+}
+@keyframes total-pop {
+    0% { transform: scale(1.15); color: #fbf5e0; }
+    100% { transform: scale(1); }
 }
 @keyframes modal-in {
     from { opacity: 0; transform: translateY(16px); }

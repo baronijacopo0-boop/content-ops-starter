@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useCallback, useState } from 'react';
 import { producer, type Beat } from '../producer/data';
+import { Booking } from '../producer/booking';
 import { Marquee, useReveal } from '../producer/motion';
 import { PlayerProvider } from '../producer/player';
 import { About, BeatStore, Contact, Footer, Hero, LicenseModal, Licenses, Nav, PlayerBar, Services } from '../producer/sections';
@@ -33,6 +34,7 @@ export default function Home() {
                     <BeatStore onBuy={setBuying} />
                     <Licenses />
                     <Services />
+                    <Booking />
                     <Marquee items={['Premi play', 'Sei fuori', 'Jacopo Sei Fuori', 'JSF', 'Premi play', 'Sei fuori']} />
                     <About />
                     <Contact />
