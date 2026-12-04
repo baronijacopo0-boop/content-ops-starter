@@ -428,6 +428,28 @@
         @apply border-neon bg-neon/10;
     }
 
+    .jsf .studio-photo {
+        @apply relative block overflow-hidden border border-cream/10 bg-[#070707];
+    }
+    .jsf .studio-photo img {
+        @apply h-full w-full object-cover transition-transform duration-700;
+        filter: saturate(0.85) contrast(1.05);
+    }
+    .jsf .studio-photo::after {
+        content: '';
+        @apply pointer-events-none absolute inset-0 transition-opacity duration-500;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 55%), radial-gradient(circle at 50% 120%, rgba(142, 249, 38, 0.25), transparent 60%);
+        opacity: 0.8;
+    }
+    .jsf .studio-photo:hover img {
+        transform: scale(1.06);
+    }
+    .jsf .studio-photo:hover {
+        @apply border-neon/60;
+    }
+    .jsf .studio-photo:hover::after {
+        opacity: 0.35;
+    }
     .jsf .booking-tab {
         @apply bg-ink p-3 text-left text-cream/70 sm:p-6 transition-colors hover:bg-[#0d1408] hover:text-cream;
     }

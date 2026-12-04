@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { contactLinks, formatPrice, studio, type StudioService } from './data';
 import { SectionTitle } from './sections';
-import { MailIcon, WhatsappIcon } from './ui';
+import { CloseIcon, MailIcon, WhatsappIcon } from './ui';
 
 const weekday = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 const month = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -87,8 +87,10 @@ export function Booking() {
     return (
         <section id="prenota" className="section">
             <SectionTitle kicker="Studio" title="Prenota la tua session">
-                Session di registrazione o mix del tuo brano: scegli cosa ti serve, mandami la richiesta e ti confermo la disponibilità in chat.
+                Registri nel mio studio o mi mandi le tracce per il mix: scegli cosa ti serve, mandami la richiesta e ti confermo la disponibilità in chat.
             </SectionTitle>
+
+            <StudioGallery />
 
             <div className="reveal mb-8 grid gap-px overflow-hidden border border-cream/10 bg-cream/10 grid-cols-3" role="tablist">
                 {studio.services.map((s, i) => (
@@ -322,6 +324,64 @@ function Songs({ value, onChange }: { value: number; onChange: (n: number) => vo
                     +
                 </button>
             </div>
+        </div>
+    );
+}
+
+// Foto dello studio: griglia + apertura a schermo intero
+const photos = [
+    { src: '/images/studio/postazione.webp', alt: 'Postazione di mix con monitor M-Audio e scheda Focusrite', cls: 'col-span-2 row-span-2 md:col-span-2' },
+    { src: '/images/studio/microfono.webp', alt: 'Microfono RØDE nella cabina di registrazione', cls: 'row-span-2 md:order-first' },
+    { src: '/images/studio/sala.webp', alt: 'La sala con piano digitale e pannelli fonoassorbenti', cls: '' },
+    { src: '/images/studio/monitor.webp', alt: 'Monitor da studio e scheda audio', cls: '' }
+];
+const gear = ['Microfono RØDE a condensatore', 'Scheda audio Focusrite', 'Monitor M-Audio', 'Piano digitale 88 tasti', 'Sala trattata acusticamente'];
+
+function StudioGallery() {
+    const [open, setOpen] = useState<number | null>(null);
+    useEffect(() => {
+        if (open === null) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setOpen(null);
+            if (e.key === 'ArrowRight') setOpen((open + 1) % photos.length);
+            if (e.key === 'ArrowLeft') setOpen((open - 1 + photos.length) % photos.length);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [open]);
+    return (
+        <div className="mb-14">
+            <div className="grid auto-rows-[150px] grid-cols-2 gap-2 sm:auto-rows-[200px] md:auto-rows-[230px] md:grid-cols-4">
+                {photos.map((p, i) => (
+                    <button
+                        key={p.src}
+                        type="button"
+                        onClick={() => setOpen(i)}
+                        style={{ transitionDelay: `${i * 80}ms` }}
+                        className={`reveal studio-photo ${p.cls}`}
+                        aria-label={`Apri foto: ${p.alt}`}
+                    >
+                        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+                    </button>
+                ))}
+            </div>
+            <ul className="reveal mt-4 flex flex-wrap gap-2">
+                {gear.map((g) => (
+                    <li key={g} className="border border-neon/30 bg-neon/5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-cream/80">
+                        <span className="mr-2 inline-block h-1.5 w-1.5 bg-neon align-middle" />
+                        {g}
+                    </li>
+                ))}
+            </ul>
+            {open !== null && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4 backdrop-blur" onClick={() => setOpen(null)} role="dialog" aria-modal="true">
+                    <img src={photos[open].src} alt={photos[open].alt} className="modal-in max-h-[85vh] max-w-full border border-neon/40 object-contain" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % photos.length); }} />
+                    <button type="button" className="absolute right-4 top-4 p-2 text-cream hover:text-neon" aria-label="Chiudi" onClick={() => setOpen(null)}>
+                        <CloseIcon className="h-7 w-7" />
+                    </button>
+                    <p className="absolute inset-x-0 bottom-6 text-center text-sm text-cream/60">{photos[open].alt}</p>
+                </div>
+            )}
         </div>
     );
 }
