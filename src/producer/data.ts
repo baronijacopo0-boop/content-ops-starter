@@ -180,13 +180,13 @@ export const studio = {
     ] as StudioService[],
     // Pacchetti orari della session di rec: ore → prezzo
     recPackages: [
-        { hours: 2, price: 50 },
-        { hours: 4, price: 90 },
-        { hours: 8, price: 160, label: 'Giornata' }
+        { hours: 2, price: 20 },
+        { hours: 4, price: 35 },
+        { hours: 8, price: 60, label: 'Giornata' }
     ],
-    mixPrice: 60, // a brano
-    mixMasterPrice: 80, // a brano
-    recAddMixMaster: 70, // Mix & Master aggiunto a una session (a brano)
+    mixPrice: 25, // a brano
+    mixMasterPrice: 35, // a brano
+    recAddMixMaster: 30, // Mix & Master aggiunto a una session (a brano)
     slots: ['10:00', '14:00', '17:00', '20:00'],
     closedWeekdays: [0] as number[], // 0 = domenica
     daysAhead: 28
