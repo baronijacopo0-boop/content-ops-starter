@@ -39,7 +39,9 @@ export function Nav() {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
     return (
-        <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled || open ? 'bg-ink/90 backdrop-blur border-b border-cream/10' : ''}`}>
+        <header
+            className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled || open ? 'bg-ink/90 backdrop-blur border-b border-cream/10' : ''}`}
+        >
             <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
                 <a href="#top" className="flex items-center gap-3" aria-label={`${producer.name} – home`}>
                     <img src="/images/jsf/monogram.png" alt="" className="h-8 w-auto" />
@@ -88,7 +90,10 @@ export function Hero() {
                     <p className="intro eyebrow mb-6" style={{ animationDelay: '0.1s' }}>
                         <ExitArrow className="h-4 w-4 text-neon" /> Producer · {producer.city}
                     </p>
-                    <h1 className="intro font-display text-5xl font-bold uppercase leading-[0.95] text-cream sm:text-6xl lg:text-7xl" style={{ animationDelay: '0.2s' }}>
+                    <h1
+                        className="intro font-display text-5xl font-bold uppercase leading-[0.95] text-cream sm:text-6xl lg:text-7xl"
+                        style={{ animationDelay: '0.2s' }}
+                    >
                         Premi play.
                         <br />
                         <span className="glitch text-neon text-glow" data-text="Sei fuori.">
@@ -130,7 +135,10 @@ export function Hero() {
                     </div>
                 </div>
             </div>
-            <a href="#beat" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-xs uppercase tracking-[0.3em] text-cream/40 hover:text-neon md:block">
+            <a
+                href="#beat"
+                className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-xs uppercase tracking-[0.3em] text-cream/40 hover:text-neon md:block"
+            >
                 Scroll ↓
             </a>
         </section>
@@ -150,6 +158,13 @@ export function SectionTitle({ kicker, title, children }: { kicker: string; titl
 }
 
 const allTags = ['Tutti', ...genres];
+const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const genreInfo: Record<string, string> = {
+    'Philly Drill': 'Bounce di Philadelphia: 808 che scivolano, hi-hat serrati e campioni tagliati.',
+    Trap: '808 pesanti, hi-hat in rullo e melodie scure.',
+    'Rap/Hip Hop': 'Groove più lenti e batterie piene: spazio alle barre.',
+    Rage: 'Synth distorti, 808 saturati ed energia da pogo.'
+};
 
 export function BeatStore({ onBuy }: { onBuy: (b: Beat) => void }) {
     const { current, playing, toggle, time, duration, seek } = usePlayer();
@@ -160,18 +175,18 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat) => void }) {
     const list = useMemo(() => {
         const q = query.trim().toLowerCase();
         const out = beats.filter(
-            (b) =>
-                (tag === 'Tutti' || b.tags.includes(tag)) &&
-                (!q || [b.title, b.key, b.mood, String(b.bpm), ...b.tags].join(' ').toLowerCase().includes(q))
+            (b) => (tag === 'Tutti' || b.tags.includes(tag)) && (!q || [b.title, b.key, b.mood, String(b.bpm), ...b.tags].join(' ').toLowerCase().includes(q))
         );
         if (sort === 'bpm-asc') out.sort((a, b) => a.bpm - b.bpm);
         if (sort === 'bpm-desc') out.sort((a, b) => b.bpm - a.bpm);
         return out;
     }, [tag, query, sort]);
+    // Divide i beat per stile, nell'ordine delle categorie
+    const groups = genres.map((genre) => ({ genre, items: list.filter((b) => b.tags[0] === genre) })).filter((g) => g.items.length > 0);
 
     return (
         <section id="beat" className="section">
-            <SectionTitle kicker="Beat store" title="Ultimi beat">
+            <SectionTitle kicker="Beat store" title="I beat, stile per stile">
                 Ascolta, scegli la licenza e scrivimi: ti mando i file appena confermato il pagamento.
             </SectionTitle>
 
@@ -200,49 +215,64 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat) => void }) {
                 </div>
             </div>
 
-            <ul className="flex flex-col gap-3">
-                {list.map((b, i) => {
-                    const isCurrent = current?.slug === b.slug;
-                    const isOn = isCurrent && playing;
-                    const progress = isCurrent ? time / (duration || b.duration) : 0;
-                    return (
-                        <li key={b.slug} className={`reveal beat-row ${isCurrent ? 'beat-row--on' : ''}`} style={{ transitionDelay: `${i * 70}ms` }}>
-                            <span className="hidden w-6 text-right font-display text-sm text-cream/30 sm:block">{String(i + 1).padStart(2, '0')}</span>
-                            <button
-                                onClick={() => toggle(b)}
-                                className="play-btn"
-                                aria-label={isOn ? `Pausa ${b.title}` : `Riproduci ${b.title}`}
-                            >
-                                {isOn ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="ml-0.5 h-4 w-4" />}
-                            </button>
-                            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
-                                <div className="flex items-center gap-2">
-                                    <h3 className="truncate font-display text-lg font-bold uppercase text-cream">{b.title}</h3>
-                                    {isCurrent && <EqBars playing={playing} />}
-                                </div>
-                                <p className="text-xs uppercase tracking-wider text-cream/50">
-                                    {b.bpm} BPM · {b.key} · {formatTime(b.duration)}
-                                </p>
-                            </div>
-                            <div className="hidden flex-1 md:block">
-                                <Waveform peaks={b.peaks} progress={progress} onSeek={isCurrent ? seek : () => toggle(b)} className="h-10" active={isCurrent} />
-                            </div>
-                            <div className="hidden w-48 justify-end gap-1.5 lg:flex">
-                                {b.tags.map((t) => (
-                                    <span key={t} className="tag">
-                                        #{t.toLowerCase()}
-                                    </span>
-                                ))}
-                            </div>
-                            <button onClick={() => onBuy(b)} className="btn-buy" aria-label={`Acquista ${b.title}`}>
-                                <CartIcon />
-                                <span>{formatPrice(b.priceFrom)}</span>
-                            </button>
-                        </li>
-                    );
-                })}
-                {list.length === 0 && <li className="py-12 text-center text-cream/50">Nessun beat trovato. Prova un altro filtro.</li>}
-            </ul>
+            {list.length === 0 && <p className="py-12 text-center text-cream/50">Nessun beat trovato. Prova un altro filtro.</p>}
+            <div className="flex flex-col gap-16">
+                {groups.map((g) => (
+                    <div key={g.genre} id={`stile-${slugify(g.genre)}`} className="scroll-mt-24">
+                        <div className="reveal mb-5 flex flex-wrap items-end gap-x-6 gap-y-2 border-b border-cream/10 pb-4">
+                            <h3 className="genre-title font-display text-3xl font-bold uppercase leading-none text-cream sm:text-4xl">{g.genre}</h3>
+                            <span className="mb-1 font-display text-xs font-bold uppercase tracking-[0.25em] text-neon">{g.items.length} beat</span>
+                            <p className="mb-0.5 w-full text-sm text-cream/50 sm:ml-auto sm:w-auto sm:text-right">{genreInfo[g.genre]}</p>
+                        </div>
+                        <ul className="flex flex-col gap-3">
+                            {g.items.map((b, i) => {
+                                const isCurrent = current?.slug === b.slug;
+                                const isOn = isCurrent && playing;
+                                const progress = isCurrent ? time / (duration || b.duration) : 0;
+                                return (
+                                    <li
+                                        key={b.slug}
+                                        className={`reveal beat-row ${isCurrent ? 'beat-row--on' : ''}`}
+                                        style={{ transitionDelay: `${i * 70}ms` }}
+                                    >
+                                        <span className="hidden w-6 text-right font-display text-sm text-cream/30 sm:block">
+                                            {String(i + 1).padStart(2, '0')}
+                                        </span>
+                                        <button onClick={() => toggle(b)} className="play-btn" aria-label={isOn ? `Pausa ${b.title}` : `Riproduci ${b.title}`}>
+                                            {isOn ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="ml-0.5 h-4 w-4" />}
+                                        </button>
+                                        <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="truncate font-display text-lg font-bold uppercase text-cream">{b.title}</h3>
+                                                {isCurrent && <EqBars playing={playing} />}
+                                            </div>
+                                            <p className="text-xs uppercase tracking-wider text-cream/50">
+                                                {b.bpm} BPM · {b.key} · {formatTime(b.duration)}
+                                            </p>
+                                        </div>
+                                        <div className="hidden flex-1 md:block">
+                                            <Waveform
+                                                peaks={b.peaks}
+                                                progress={progress}
+                                                onSeek={isCurrent ? seek : () => toggle(b)}
+                                                className="h-10"
+                                                active={isCurrent}
+                                            />
+                                        </div>
+                                        <div className="hidden w-32 justify-end lg:flex">
+                                            <span className="tag">#{b.mood.toLowerCase()}</span>
+                                        </div>
+                                        <button onClick={() => onBuy(b)} className="btn-buy" aria-label={`Acquista ${b.title}`}>
+                                            <CartIcon />
+                                            <span>{formatPrice(b.priceFrom)}</span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                ))}
+            </div>
         </section>
     );
 }
@@ -251,12 +281,17 @@ export function Licenses() {
     return (
         <section id="licenze" className="section">
             <SectionTitle kicker="Licenze" title="Scegli come usarlo">
-                Prezzi per singolo beat. Nessun limite di stream: scegli solo la qualità dei file. Su ogni licenza resta il tag del producer e il credit “prod. JSF” è obbligatorio.
+                Prezzi per singolo beat. Nessun limite di stream: scegli solo la qualità dei file. Su ogni licenza resta il tag del producer e il credit “prod.
+                JSF” è obbligatorio.
             </SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {licenses.map((l, i) => (
                     <div key={l.id} className={`reveal license ${l.highlight ? 'license--hot' : ''}`} style={{ transitionDelay: `${i * 90}ms` }}>
-                        {l.highlight && <span className="absolute -top-3 left-6 bg-neon px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ink">Più scelta</span>}
+                        {l.highlight && (
+                            <span className="absolute -top-3 left-6 bg-neon px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ink">
+                                Più scelta
+                            </span>
+                        )}
                         <h3 className="font-display text-xl font-bold uppercase text-cream">{l.name}</h3>
                         <p className="mt-1 text-sm text-cream/50">{l.files}</p>
                         <p className={`my-6 font-display text-4xl font-bold ${l.price === null ? 'text-2xl' : ''} text-neon`}>{formatPrice(l.price)}</p>
@@ -287,7 +322,10 @@ export function Services() {
                         <span className="font-display text-sm text-neon">0{i + 1}</span>
                         <h3 className="mt-4 font-display text-2xl font-bold uppercase text-cream">{s.title}</h3>
                         <p className="mt-3 text-cream/60">{s.text}</p>
-                        <a href={s.title === 'Mix & Master' ? '#prenota' : '#contatti'} className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 group-hover:text-neon">
+                        <a
+                            href={s.title === 'Mix & Master' ? '#prenota' : '#contatti'}
+                            className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 group-hover:text-neon"
+                        >
                             Richiedi <ExitArrow className="h-4 w-4" />
                         </a>
                     </div>
@@ -306,15 +344,17 @@ export function About() {
                     <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(142,249,38,0.18),transparent_65%)]">
                         <img src="/images/jsf/monogram.png" alt="" className="w-2/3" />
                     </div>
-                    <span className="absolute -bottom-3 -right-3 bg-neon px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">{producer.tag}</span>
+                    <span className="absolute -bottom-3 -right-3 bg-neon px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
+                        {producer.tag}
+                    </span>
                 </div>
                 <div>
                     <SectionTitle kicker="Chi sono" title={producer.name} />
                     {/* TODO: sostituisci con la tua bio reale (città, anni di produzione, artisti, placement) */}
                     <div className="-mt-6 flex flex-col gap-4 text-lg text-cream/70">
                         <p>
-                            Sono Jacopo, in arte <strong className="text-cream">{producer.name}</strong>. Produco beat philly drill, trap, rap e rage con un obiettivo semplice: farti
-                            uscire di testa al primo ascolto.
+                            Sono Jacopo, in arte <strong className="text-cream">{producer.name}</strong>. Produco beat philly drill, trap, rap e rage con un
+                            obiettivo semplice: farti uscire di testa al primo ascolto.
                         </p>
                         <p>
                             808 che spingono, melodie scure e bounce che resta in testa. Lavoro con artisti emergenti e non: dal beat in licenza al pezzo
