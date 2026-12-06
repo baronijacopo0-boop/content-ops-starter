@@ -101,7 +101,7 @@ export function Hero() {
                         </span>
                     </h1>
                     <p className="intro mt-6 max-w-md text-lg text-cream/70" style={{ animationDelay: '0.35s' }}>
-                        Beat philly drill, trap, rap e rage pronti da registrare, licenze chiare e beat su misura per il tuo prossimo pezzo.
+                        Beat trap, hip hop, boom bap e philly pronti da registrare, licenze chiare e beat su misura per il tuo prossimo pezzo.
                     </p>
                     <div className="intro mt-10 flex flex-wrap gap-4" style={{ animationDelay: '0.5s' }}>
                         <button onClick={() => toggle(featured)} className="btn-neon">
@@ -160,10 +160,10 @@ export function SectionTitle({ kicker, title, children }: { kicker: string; titl
 const allTags = ['Tutti', ...genres];
 const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const genreInfo: Record<string, string> = {
-    'Philly Drill': 'Bounce di Philadelphia: 808 che scivolano, hi-hat serrati e campioni tagliati.',
     Trap: '808 pesanti, hi-hat in rullo e melodie scure.',
-    'Rap/Hip Hop': 'Groove più lenti e batterie piene: spazio alle barre.',
-    Rage: 'Synth distorti, 808 saturati ed energia da pogo.'
+    'Hip Hop': 'Groove e batterie piene: spazio alle barre.',
+    'Boom Bap': 'Campioni, batterie secche e swing old school.',
+    Philly: 'Bounce di Philadelphia: 808 che scivolano, hi-hat serrati e campioni tagliati.'
 };
 
 export function BeatStore({ onBuy }: { onBuy: (b: Beat) => void }) {
@@ -259,7 +259,12 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat) => void }) {
                                                 active={isCurrent}
                                             />
                                         </div>
-                                        <div className="hidden w-32 justify-end lg:flex">
+                                        <div className="hidden w-48 justify-end gap-1.5 lg:flex">
+                                            {b.tags.slice(1).map((t) => (
+                                                <span key={t} className="tag !text-neon/80">
+                                                    #{t.toLowerCase()}
+                                                </span>
+                                            ))}
                                             <span className="tag">#{b.mood.toLowerCase()}</span>
                                         </div>
                                         <button onClick={() => onBuy(b)} className="btn-buy" aria-label={`Acquista ${b.title}`}>
@@ -353,7 +358,7 @@ export function About() {
                     {/* TODO: sostituisci con la tua bio reale (città, anni di produzione, artisti, placement) */}
                     <div className="-mt-6 flex flex-col gap-4 text-lg text-cream/70">
                         <p>
-                            Sono Jacopo, in arte <strong className="text-cream">{producer.name}</strong>. Produco beat philly drill, trap, rap e rage con un
+                            Sono Jacopo, in arte <strong className="text-cream">{producer.name}</strong>. Produco beat trap, hip hop, boom bap e philly con un
                             obiettivo semplice: farti uscire di testa al primo ascolto.
                         </p>
                         <p>
