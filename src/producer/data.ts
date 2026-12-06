@@ -116,7 +116,7 @@ export const services = [
     },
     {
         title: 'Mix & Master',
-        text: 'Voce e beat che suonano come un pezzo vero: pulizia, spazio, punch e un master pronto per le piattaforme.'
+        text: 'Voce e beat che suonano come un pezzo vero: pulizia, spazio, punch e un master pronto per le piattaforme. Anche a distanza: mi mandi le tracce online.'
     },
     {
         title: 'Collab & Sessioni',
@@ -167,15 +167,15 @@ export const studio = {
             id: 'mix',
             name: 'Mix',
             short: 'Mix',
-            text: 'Mi mandi le tracce, ti restituisco il pezzo pulito, largo e con la voce davanti.',
-            perks: ['2 revisioni incluse', 'Tuning della voce', 'Consegna in WAV']
+            text: 'Anche a distanza, da qualsiasi città: mi mandi le tracce online e ti restituisco il pezzo pulito, largo e con la voce davanti.',
+            perks: ['Anche a distanza', '2 revisioni incluse', 'Tuning della voce', 'Consegna in WAV']
         },
         {
             id: 'mixmaster',
             name: 'Mix & Master',
             short: 'Mix & Master',
-            text: 'Il pacchetto completo: mix e master pronto per Spotify, Apple Music e YouTube.',
-            perks: ['2 revisioni incluse', 'Master per le piattaforme', 'Consegna in WAV + MP3']
+            text: 'Il pacchetto completo, anche a distanza: mi mandi le tracce online e ricevi mix e master pronti per Spotify, Apple Music e YouTube.',
+            perks: ['Anche a distanza', '2 revisioni incluse', 'Master per le piattaforme', 'Consegna in WAV + MP3']
         }
     ] as StudioService[],
     recHourly: 10, // € l'ora

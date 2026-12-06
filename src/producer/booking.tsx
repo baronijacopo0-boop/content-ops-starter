@@ -87,7 +87,7 @@ export function Booking() {
     return (
         <section id="prenota" className="section">
             <SectionTitle kicker="Studio" title="Prenota la tua session">
-                Registri nel mio studio o mi mandi le tracce per il mix: scegli cosa ti serve, mandami la richiesta e ti confermo la disponibilità in chat.
+                Registri nel mio studio oppure mi mandi le tracce per il mix, anche a distanza da qualsiasi città: scegli cosa ti serve, mandami la richiesta e ti confermo la disponibilità in chat.
             </SectionTitle>
 
             <StudioGallery />
@@ -111,6 +111,9 @@ export function Booking() {
                                 ? `${formatPrice(studio.recHourly)} l'ora`
                                 : `${formatPrice(s.id === 'mix' ? studio.mixPrice : studio.mixMasterPrice)} a brano`}
                         </span>
+                        {s.id !== 'rec' && (
+                            <span className="mt-2 hidden w-fit border border-neon/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-neon sm:block">Anche a distanza</span>
+                        )}
                     </button>
                 ))}
             </div>
