@@ -108,7 +108,7 @@ export function Booking() {
                         <span className="mt-2 block font-display text-sm font-bold uppercase leading-tight sm:text-xl">{s.name}</span>
                         <span className="mt-1 block text-xs text-cream/50 sm:text-sm">
                             {s.id === 'rec'
-                                ? `da ${formatPrice(studio.recPackages[0].price)}`
+                                ? `${formatPrice(studio.recHourly)} l'ora`
                                 : `${formatPrice(s.id === 'mix' ? studio.mixPrice : studio.mixMasterPrice)} a brano`}
                         </span>
                     </button>

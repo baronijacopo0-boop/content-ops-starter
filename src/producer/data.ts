@@ -178,15 +178,16 @@ export const studio = {
             perks: ['2 revisioni incluse', 'Master per le piattaforme', 'Consegna in WAV + MP3']
         }
     ] as StudioService[],
-    // Pacchetti orari della session di rec: ore → prezzo
+    recHourly: 10, // € l'ora
+    // Pacchetti orari della session di rec (€10/ora): ore → prezzo
     recPackages: [
         { hours: 2, price: 20 },
-        { hours: 4, price: 35 },
-        { hours: 8, price: 60, label: 'Giornata' }
+        { hours: 4, price: 40 },
+        { hours: 8, price: 80, label: 'Giornata' }
     ],
-    mixPrice: 25, // a brano
-    mixMasterPrice: 35, // a brano
-    recAddMixMaster: 30, // Mix & Master aggiunto a una session (a brano)
+    mixPrice: 15, // a brano
+    mixMasterPrice: 20, // a brano
+    recAddMixMaster: 20, // Mix & Master aggiunto a una session (a brano)
     slots: ['10:00', '14:00', '17:00', '20:00'],
     closedWeekdays: [0] as number[], // 0 = domenica
     daysAhead: 28
