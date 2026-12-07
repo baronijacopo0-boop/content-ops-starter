@@ -17,6 +17,8 @@ export const producer = {
         whatsapp: '390000000000', // TODO: numero con prefisso, senza + e spazi
         youtube: '', // TODO: link canale (opzionale)
         spotify: '', // TODO: link profilo (opzionale)
+        // Playlist dei brani usciti prodotti da JSF (mostrata in "Chi sono")
+        playlist: 'https://open.spotify.com/playlist/6dM7lscwVTrVztTWMxWCfU',
         beatstars: '' // TODO: link store (opzionale)
     }
 };

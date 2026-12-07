@@ -507,6 +507,10 @@
         @apply border-neon bg-neon/10;
     }
 
+    .jsf .spotify-frame {
+        @apply overflow-hidden rounded-xl border border-neon/30 bg-[#121212];
+        box-shadow: 0 0 50px rgba(142, 249, 38, 0.12);
+    }
     .jsf .studio-photo {
         @apply relative block overflow-hidden border border-cream/10 bg-[#070707];
     }

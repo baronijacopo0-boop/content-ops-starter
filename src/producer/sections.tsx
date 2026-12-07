@@ -215,6 +215,38 @@ export function Services() {
     );
 }
 
+// Brani usciti prodotti da JSF: player Spotify incorporato (caricato solo quando serve)
+function Released() {
+    const id = producer.contacts.playlist.split('/playlist/')[1]?.split('?')[0];
+    if (!id) return null;
+    return (
+        <div className="reveal mt-20">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-cream/10 pb-4">
+                <div>
+                    <p className="eyebrow mb-3">
+                        <span className="h-px w-8 bg-neon" /> Discografia
+                    </p>
+                    <h3 className="font-display text-3xl font-bold uppercase leading-none text-cream sm:text-4xl">Brani usciti prodotti da me</h3>
+                </div>
+                <a href={producer.contacts.playlist} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 hover:text-neon">
+                    <SpotifyIcon className="h-4 w-4" /> Apri la playlist
+                </a>
+            </div>
+            <div className="spotify-frame">
+                <iframe
+                    title="Brani prodotti da JSF su Spotify"
+                    src={`https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`}
+                    width="100%"
+                    height="452"
+                    loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    className="block w-full bg-[#121212]"
+                />
+            </div>
+        </div>
+    );
+}
+
 export function About() {
     return (
         <section id="chi-sono" className="section">
@@ -245,10 +277,14 @@ export function About() {
                         <a href="#contatti" className="btn-neon">
                             Lavoriamo insieme
                         </a>
+                        <a href={producer.contacts.playlist} target="_blank" rel="noreferrer" className="btn-ghost">
+                            <SpotifyIcon className="h-4 w-4" /> Ascolta su Spotify
+                        </a>
                         <Socials />
                     </div>
                 </div>
             </div>
+            <Released />
         </section>
     );
 }
