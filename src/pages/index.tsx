@@ -5,6 +5,7 @@ import { Booking } from '../producer/booking';
 import { Marquee, ScrollFx, useReveal } from '../producer/motion';
 import { PlayerProvider } from '../producer/player';
 import { BeatStore } from '../producer/beatstore';
+import { PcIntro, introBootScript } from '../producer/intro';
 import { About, Contact, Footer, Hero, LicenseModal, Licenses, Nav, PlayerBar, Services } from '../producer/sections';
 
 const description = `${producer.name} (${producer.short}) – producer trap, hip hop, boom bap e philly. Ascolta i beat, scegli la licenza o richiedi un beat su misura.`;
@@ -27,8 +28,10 @@ export default function Home() {
                 <meta property="og:type" content="website" />
                 <link rel="icon" href="/favicon.png" />
                 <link rel="apple-touch-icon" href="/images/jsf/apple-touch-icon.png" />
+                <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
             </Head>
             <div className="jsf min-h-screen bg-ink font-body text-cream antialiased">
+                <PcIntro />
                 <ScrollFx />
                 <Nav />
                 <main>
