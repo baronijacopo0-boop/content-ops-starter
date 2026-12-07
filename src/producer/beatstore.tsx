@@ -96,6 +96,13 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState<'default' | 'bpm-asc' | 'bpm-desc'>('default');
     const [open, setOpen] = useState<string | null>(null);
+    // I dettagli si creano solo quando apri un beat (pagina più leggera), poi restano per l'animazione
+    const [mounted, setMounted] = useState<string[]>([]);
+    const openBeat = (slug: string | null) => {
+        if (slug) setMounted((m) => (m.includes(slug) ? m : [...m, slug]));
+        setOpen(slug);
+    };
+    const toggleOpen = (slug: string) => openBeat(open === slug ? null : slug);
     const [copied, setCopied] = useState<string | null>(null);
     const [flash, setFlash] = useState<string | null>(null);
     const listRef = useRef<HTMLDivElement>(null);
@@ -133,7 +140,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
     };
 
     const reveal = (slug: string) => {
-        setOpen(slug);
+        openBeat(slug);
         setFlash(slug);
         window.setTimeout(() => setFlash(null), 1600);
         window.setTimeout(() => document.getElementById(`beat-${slug}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
@@ -281,12 +288,12 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                         {isOn && <BassGlow />}
                                         <div
                                             className="relative flex cursor-pointer items-center gap-3 p-3 pr-3 sm:gap-5 sm:pr-4"
-                                            onClick={() => setOpen(isOpen ? null : b.slug)}
+                                            onClick={() => toggleOpen(b.slug)}
                                             role="button"
                                             tabIndex={0}
                                             aria-expanded={isOpen}
                                             onKeyDown={(e) => {
-                                                if (e.key === 'Enter' && e.target === e.currentTarget) setOpen(isOpen ? null : b.slug);
+                                                if (e.key === 'Enter' && e.target === e.currentTarget) toggleOpen(b.slug);
                                             }}
                                         >
                                             <span className="hidden w-6 text-right font-display text-sm text-cream/30 sm:block">
@@ -358,76 +365,80 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                         {/* Dettagli del beat */}
                                         <div className="beat-details" aria-hidden={!isOpen}>
                                             <div className="overflow-hidden">
-                                                <div className="border-t border-cream/10 p-4 sm:p-6">
-                                                    <Waveform
-                                                        peaks={b.peaks}
-                                                        progress={progress}
-                                                        onSeek={(f) => {
-                                                            if (isCurrent) seek(f);
-                                                            else {
-                                                                play(b);
-                                                                window.setTimeout(() => seek(f), 150);
-                                                            }
-                                                        }}
-                                                        className="h-16 sm:h-20"
-                                                        bars={120}
-                                                        active={isCurrent}
-                                                    />
-                                                    <div className="mt-2 flex justify-between text-xs text-cream/40">
-                                                        <span>{formatTime(isCurrent ? time : 0)}</span>
-                                                        <span>Tocca l&apos;onda per saltare in un punto</span>
-                                                        <span>{formatTime(b.duration)}</span>
-                                                    </div>
+                                                {mounted.includes(b.slug) && (
+                                                    <div className="border-t border-cream/10 p-4 sm:p-6">
+                                                        <Waveform
+                                                            peaks={b.peaks}
+                                                            progress={progress}
+                                                            onSeek={(f) => {
+                                                                if (isCurrent) seek(f);
+                                                                else {
+                                                                    play(b);
+                                                                    window.setTimeout(() => seek(f), 150);
+                                                                }
+                                                            }}
+                                                            className="h-16 sm:h-20"
+                                                            bars={120}
+                                                            active={isCurrent}
+                                                        />
+                                                        <div className="mt-2 flex justify-between text-xs text-cream/40">
+                                                            <span>{formatTime(isCurrent ? time : 0)}</span>
+                                                            <span>Tocca l&apos;onda per saltare in un punto</span>
+                                                            <span>{formatTime(b.duration)}</span>
+                                                        </div>
 
-                                                    <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
-                                                        {[
-                                                            ['BPM', String(b.bpm)],
-                                                            ['Tonalità', b.key],
-                                                            ['Durata', formatTime(b.duration)],
-                                                            ['Mood', b.mood],
-                                                            ['Stile', b.tags.join(' · ')]
-                                                        ].map(([k, v]) => (
-                                                            <div key={k}>
-                                                                <dt className="stat-label">{k}</dt>
-                                                                <dd className="mt-1 font-display text-lg font-bold text-cream">{v}</dd>
-                                                            </div>
-                                                        ))}
-                                                    </dl>
+                                                        <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+                                                            {[
+                                                                ['BPM', String(b.bpm)],
+                                                                ['Tonalità', b.key],
+                                                                ['Durata', formatTime(b.duration)],
+                                                                ['Mood', b.mood],
+                                                                ['Stile', b.tags.join(' · ')]
+                                                            ].map(([k, v]) => (
+                                                                <div key={k}>
+                                                                    <dt className="stat-label">{k}</dt>
+                                                                    <dd className="mt-1 font-display text-lg font-bold text-cream">{v}</dd>
+                                                                </div>
+                                                            ))}
+                                                        </dl>
 
-                                                    <p className="mt-6 stat-label">Scegli la licenza</p>
-                                                    <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
-                                                        {licenses.map((l) => (
+                                                        <p className="mt-6 stat-label">Scegli la licenza</p>
+                                                        <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                                                            {licenses.map((l) => (
+                                                                <button
+                                                                    key={l.id}
+                                                                    onClick={() => onBuy(b, l.id)}
+                                                                    className={`quick-lic ${l.highlight ? 'quick-lic--hot' : ''}`}
+                                                                    tabIndex={isOpen ? 0 : -1}
+                                                                >
+                                                                    <span className="block font-display text-sm font-bold uppercase text-cream">{l.name}</span>
+                                                                    <span className="block font-display text-lg font-bold text-neon">
+                                                                        {formatPrice(l.price)}
+                                                                    </span>
+                                                                    <span className="mt-1 block text-[11px] leading-snug text-cream/45">{l.files}</span>
+                                                                </button>
+                                                            ))}
+                                                        </div>
+
+                                                        <div className="mt-5 flex flex-wrap gap-2">
                                                             <button
-                                                                key={l.id}
-                                                                onClick={() => onBuy(b, l.id)}
-                                                                className={`quick-lic ${l.highlight ? 'quick-lic--hot' : ''}`}
+                                                                onClick={() => share(b)}
+                                                                className="chip inline-flex items-center gap-2"
                                                                 tabIndex={isOpen ? 0 : -1}
                                                             >
-                                                                <span className="block font-display text-sm font-bold uppercase text-cream">{l.name}</span>
-                                                                <span className="block font-display text-lg font-bold text-neon">{formatPrice(l.price)}</span>
-                                                                <span className="mt-1 block text-[11px] leading-snug text-cream/45">{l.files}</span>
+                                                                <ShareIcon className="h-3.5 w-3.5" /> {copied === b.slug ? 'Link copiato!' : 'Condividi'}
                                                             </button>
-                                                        ))}
+                                                            <button
+                                                                onClick={() => toggleFav(b.slug)}
+                                                                className={`chip inline-flex items-center gap-2 ${isFav ? 'chip--on' : ''}`}
+                                                                tabIndex={isOpen ? 0 : -1}
+                                                            >
+                                                                <HeartIcon filled={isFav} className="h-3.5 w-3.5" />{' '}
+                                                                {isFav ? 'Nei preferiti' : 'Salva nei preferiti'}
+                                                            </button>
+                                                        </div>
                                                     </div>
-
-                                                    <div className="mt-5 flex flex-wrap gap-2">
-                                                        <button
-                                                            onClick={() => share(b)}
-                                                            className="chip inline-flex items-center gap-2"
-                                                            tabIndex={isOpen ? 0 : -1}
-                                                        >
-                                                            <ShareIcon className="h-3.5 w-3.5" /> {copied === b.slug ? 'Link copiato!' : 'Condividi'}
-                                                        </button>
-                                                        <button
-                                                            onClick={() => toggleFav(b.slug)}
-                                                            className={`chip inline-flex items-center gap-2 ${isFav ? 'chip--on' : ''}`}
-                                                            tabIndex={isOpen ? 0 : -1}
-                                                        >
-                                                            <HeartIcon filled={isFav} className="h-3.5 w-3.5" />{' '}
-                                                            {isFav ? 'Nei preferiti' : 'Salva nei preferiti'}
-                                                        </button>
-                                                    </div>
-                                                </div>
+                                                )}
                                             </div>
                                         </div>
                                     </li>
