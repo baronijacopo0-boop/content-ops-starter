@@ -59,18 +59,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return data;
     }, []);
 
-    const play = useCallback((beat: Beat) => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        ensureAnalyser();
-        if (currentRef.current?.slug !== beat.slug) {
-            audio.src = beat.src;
-            setCurrent(beat);
-            setTime(0);
-            setDuration(beat.duration);
-        }
-        audio.play().catch(() => setPlaying(false));
-    }, [ensureAnalyser]);
+    const play = useCallback(
+        (beat: Beat) => {
+            const audio = audioRef.current;
+            if (!audio) return;
+            ensureAnalyser();
+            if (currentRef.current?.slug !== beat.slug) {
+                audio.src = beat.src;
+                setCurrent(beat);
+                setTime(0);
+                setDuration(beat.duration);
+            }
+            audio.play().catch(() => setPlaying(false));
+        },
+        [ensureAnalyser]
+    );
 
     const step = useCallback(
         (dir: 1 | -1) => {

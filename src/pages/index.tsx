@@ -2,7 +2,7 @@ import Head from 'next/head';
 import { useCallback, useState } from 'react';
 import { producer, type Beat } from '../producer/data';
 import { Booking } from '../producer/booking';
-import { Marquee, useReveal } from '../producer/motion';
+import { Marquee, ScrollFx, useReveal } from '../producer/motion';
 import { PlayerProvider } from '../producer/player';
 import { BeatStore } from '../producer/beatstore';
 import { About, Contact, Footer, Hero, LicenseModal, Licenses, Nav, PlayerBar, Services } from '../producer/sections';
@@ -29,6 +29,7 @@ export default function Home() {
                 <link rel="apple-touch-icon" href="/images/jsf/apple-touch-icon.png" />
             </Head>
             <div className="jsf min-h-screen bg-ink font-body text-cream antialiased">
+                <ScrollFx />
                 <Nav />
                 <main>
                     <Hero />

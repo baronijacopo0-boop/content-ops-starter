@@ -199,7 +199,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                             key={g}
                             onClick={() => setTag(g)}
                             style={{ transitionDelay: `${i * 60}ms` }}
-                            className={`reveal genre-tile ${on ? 'genre-tile--on' : ''}`}
+                            className={`reveal reveal--zoom genre-tile ${on ? 'genre-tile--on' : ''}`}
                             aria-pressed={on}
                         >
                             <span className="flex items-center justify-between gap-2">

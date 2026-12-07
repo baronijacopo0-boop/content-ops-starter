@@ -148,4 +148,3 @@ export const EqBars = ({ playing }: { playing: boolean }) => (
         <i />
     </span>
 );
-

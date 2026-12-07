@@ -218,10 +218,10 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
                 if (t % 4 === 0) for (let i = 0; i < 12; i++) embers[(Math.random() * embers.length) | 0] = Math.random();
                 const step = 3;
                 for (let x = pad; x < headX; x += step) {
-                    const k = embers[(x / step) % embers.length | 0];
+                    const k = embers[((x / step) % embers.length) | 0];
                     const heat = Math.pow((x - pad) / Math.max(1, headX - pad), 3);
                     const a = 0.3 + heat * 0.6 + k * 0.3;
-                    ctx.fillStyle = `rgba(${60 + heat * 82 | 0},${110 + heat * 139 | 0},${20 + heat * 18 | 0},${a})`;
+                    ctx.fillStyle = `rgba(${(60 + heat * 82) | 0},${(110 + heat * 139) | 0},${(20 + heat * 18) | 0},${a})`;
                     ctx.fillRect(x, line - 1.5, step - 0.5, 3);
                 }
             }
@@ -277,7 +277,7 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
                     const r = q.size * (1 - k * 0.75);
                     const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 2);
                     const hot = 1 - k;
-                    g.addColorStop(0, `rgba(${142 + hot * hot * 90 | 0},${249},${38 + hot * hot * 150 | 0},${0.32 * hot + 0.04})`);
+                    g.addColorStop(0, `rgba(${(142 + hot * hot * 90) | 0},${249},${(38 + hot * hot * 150) | 0},${0.32 * hot + 0.04})`);
                     g.addColorStop(1, 'rgba(142,249,38,0)');
                     ctx.fillStyle = g;
                     ctx.beginPath();
@@ -321,4 +321,64 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
             aria-valuenow={Math.round(progress * 100)}
         />
     );
+}
+
+// Effetti legati allo scroll: barra di avanzamento, hero che si allontana, parallax,
+// parole giganti che scorrono di lato e striscia che si inclina con la velocità.
+// Tutto scritto come variabili CSS in un solo requestAnimationFrame.
+export function ScrollFx() {
+    useEffect(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const root = document.documentElement;
+        const hero = document.getElementById('top');
+        let items: HTMLElement[] = [];
+        const collect = () => (items = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax],[data-drift]')));
+        collect();
+        const mo = new MutationObserver(collect);
+        mo.observe(document.body, { childList: true, subtree: true });
+
+        let raf = 0;
+        let running = false;
+        let lastY = window.scrollY;
+        let vel = 0;
+        const frame = () => {
+            const y = window.scrollY;
+            const vh = window.innerHeight;
+            const max = root.scrollHeight - vh;
+            root.style.setProperty('--sp', (max > 0 ? Math.min(1, y / max) : 0).toFixed(4));
+            if (hero) hero.style.setProperty('--hp', Math.min(1, y / Math.max(1, hero.offsetHeight)).toFixed(3));
+            vel += (y - lastY - vel) * 0.18;
+            lastY = y;
+            root.style.setProperty('--mv', Math.max(-1, Math.min(1, vel / 45)).toFixed(3));
+            for (const el of items) {
+                // misuro il genitore: lo spostamento dell'elemento non deve influire sul calcolo
+                const box = (el.dataset.parallax ? el.parentElement : el) ?? el;
+                const r = box.getBoundingClientRect();
+                if (r.bottom < -300 || r.top > vh + 300) continue;
+                const d = r.top + r.height / 2 - vh / 2;
+                if (el.dataset.parallax) el.style.setProperty('--py', `${(d * -parseFloat(el.dataset.parallax)).toFixed(1)}px`);
+                if (el.dataset.drift) el.style.setProperty('--dx', `${(d * parseFloat(el.dataset.drift)).toFixed(1)}px`);
+            }
+            if (Math.abs(vel) > 0.05) raf = requestAnimationFrame(frame);
+            else {
+                running = false;
+                root.style.setProperty('--mv', '0');
+            }
+        };
+        const kick = () => {
+            if (running) return;
+            running = true;
+            raf = requestAnimationFrame(frame);
+        };
+        frame();
+        window.addEventListener('scroll', kick, { passive: true });
+        window.addEventListener('resize', kick);
+        return () => {
+            cancelAnimationFrame(raf);
+            mo.disconnect();
+            window.removeEventListener('scroll', kick);
+            window.removeEventListener('resize', kick);
+        };
+    }, []);
+    return <div className="scroll-bar" aria-hidden="true" />;
 }

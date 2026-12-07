@@ -86,7 +86,7 @@ export function Hero() {
             <div className="hero-spot" aria-hidden="true" />
             <HeroVisualizer />
             <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.1fr_1fr]">
-                <div className="order-2 md:order-1">
+                <div className="hero-content order-2 md:order-1">
                     <p className="intro eyebrow mb-6" style={{ animationDelay: '0.1s' }}>
                         <ExitArrow className="h-4 w-4 text-neon" /> Producer · {producer.city}
                     </p>
@@ -129,7 +129,7 @@ export function Hero() {
                         </div>
                     </dl>
                 </div>
-                <div className="intro-logo order-1 flex justify-center md:order-2">
+                <div className="hero-logo intro-logo order-1 flex justify-center md:order-2">
                     <div className="logo-float w-56 sm:w-72 md:w-full md:max-w-sm">
                         <img src="/images/jsf/logo.png" alt={`Logo ${producer.name}`} className="logo-beat w-full" />
                     </div>
@@ -147,11 +147,15 @@ export function Hero() {
 
 export function SectionTitle({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
     return (
-        <div className="reveal mb-12 max-w-2xl">
+        <div className="reveal section-title relative isolate mb-12 max-w-2xl">
+            {/* parola gigante in trasparenza che scorre di lato mentre scendi */}
+            <span className="ghost-word" data-drift="0.35" aria-hidden="true">
+                {kicker}
+            </span>
             <p className="eyebrow mb-4">
-                <span className="h-px w-8 bg-neon" /> {kicker}
+                <span className="eyebrow-line h-px w-8 bg-neon" /> {kicker}
             </p>
-            <h2 className="font-display text-4xl font-bold uppercase leading-none text-cream sm:text-5xl">{title}</h2>
+            <h2 className="title-wipe font-display text-4xl font-bold uppercase leading-none text-cream sm:text-5xl">{title}</h2>
             {children && <p className="mt-4 text-cream/60">{children}</p>}
         </div>
     );
@@ -166,7 +170,7 @@ export function Licenses() {
             </SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {licenses.map((l, i) => (
-                    <div key={l.id} className={`reveal license ${l.highlight ? 'license--hot' : ''}`} style={{ transitionDelay: `${i * 90}ms` }}>
+                    <div key={l.id} className={`reveal reveal--zoom license ${l.highlight ? 'license--hot' : ''}`} style={{ transitionDelay: `${i * 90}ms` }}>
                         {l.highlight && (
                             <span className="absolute -top-3 left-6 bg-neon px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ink">
                                 Più scelta
@@ -198,7 +202,11 @@ export function Services() {
             <SectionTitle kicker="Servizi" title="Oltre i beat" />
             <div className="grid gap-px overflow-hidden border border-cream/10 bg-cream/10 md:grid-cols-3">
                 {services.map((s, i) => (
-                    <div key={s.title} style={{ transitionDelay: `${i * 90}ms` }} className="reveal group bg-ink p-8 transition-colors hover:bg-[#0d1408]">
+                    <div
+                        key={s.title}
+                        style={{ transitionDelay: `${i * 90}ms` }}
+                        className="reveal reveal--up-far group bg-ink p-8 transition-colors hover:bg-[#0d1408]"
+                    >
                         <span className="font-display text-sm text-neon">0{i + 1}</span>
                         <h3 className="mt-4 font-display text-2xl font-bold uppercase text-cream">{s.title}</h3>
                         <p className="mt-3 text-cream/60">{s.text}</p>
@@ -220,7 +228,7 @@ function Released() {
     const id = producer.contacts.playlist.split('/playlist/')[1]?.split('?')[0];
     if (!id) return null;
     return (
-        <div className="reveal mt-20">
+        <div className="reveal reveal--zoom mt-20">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-cream/10 pb-4">
                 <div>
                     <p className="eyebrow mb-3">
@@ -228,7 +236,12 @@ function Released() {
                     </p>
                     <h3 className="font-display text-3xl font-bold uppercase leading-none text-cream sm:text-4xl">Brani usciti prodotti da me</h3>
                 </div>
-                <a href={producer.contacts.playlist} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 hover:text-neon">
+                <a
+                    href={producer.contacts.playlist}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 hover:text-neon"
+                >
                     <SpotifyIcon className="h-4 w-4" /> Apri la playlist
                 </a>
             </div>
@@ -251,10 +264,10 @@ export function About() {
     return (
         <section id="chi-sono" className="section">
             <div className="grid items-center gap-12 md:grid-cols-2">
-                <div className="reveal about-frame relative mx-auto aspect-square w-full max-w-md">
+                <div className="reveal reveal--left about-frame relative mx-auto aspect-square w-full max-w-md">
                     <div className="absolute inset-0 border border-neon/40" />
                     <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(142,249,38,0.18),transparent_65%)]">
-                        <img src="/images/jsf/monogram.png" alt="" className="w-2/3" />
+                        <img src="/images/jsf/monogram.png" alt="" className="parallax w-2/3" data-parallax="0.12" />
                     </div>
                     <span className="absolute -bottom-3 -right-3 bg-neon px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
                         {producer.tag}
@@ -337,7 +350,7 @@ export function Contact() {
                         </a>
                     </div>
                 </div>
-                <form onSubmit={submit} className="reveal flex flex-col gap-4 border border-cream/10 bg-[#070707] p-6 sm:p-8">
+                <form onSubmit={submit} className="reveal reveal--right flex flex-col gap-4 border border-cream/10 bg-[#070707] p-6 sm:p-8">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <label className="field">
                             <span>Nome</span>

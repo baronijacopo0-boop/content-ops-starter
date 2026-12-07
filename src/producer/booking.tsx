@@ -42,9 +42,7 @@ export function Booking() {
     const isRec = service === 'rec';
     const date = day !== null ? days[day] : null;
     const p = studio.recPackages[pkg];
-    const total = isRec
-        ? p.price + (addMix ? studio.recAddMixMaster * songs : 0)
-        : (service === 'mix' ? studio.mixPrice : studio.mixMasterPrice) * songs;
+    const total = isRec ? p.price + (addMix ? studio.recAddMixMaster * songs : 0) : (service === 'mix' ? studio.mixPrice : studio.mixMasterPrice) * songs;
 
     const lines = isRec
         ? [
@@ -53,12 +51,7 @@ export function Booking() {
               `Durata: ${p.label ? `${p.label} (${p.hours} ore)` : `${p.hours} ore`}`,
               addMix ? `+ Mix & Master di ${songs} ${songs === 1 ? 'brano' : 'brani'}` : ''
           ]
-        : [
-              `Vorrei richiedere: ${current.name}`,
-              `Brani: ${songs}`,
-              `Tempistiche: ${deadline}`,
-              form.link ? `Tracce: ${form.link}` : ''
-          ];
+        : [`Vorrei richiedere: ${current.name}`, `Brani: ${songs}`, `Tempistiche: ${deadline}`, form.link ? `Tracce: ${form.link}` : ''];
     const message = [
         `Ciao Jacopo! Sono ${form.name || '…'}${form.artist ? ` (${form.artist})` : ''}.`,
         ...lines,
@@ -87,7 +80,8 @@ export function Booking() {
     return (
         <section id="prenota" className="section">
             <SectionTitle kicker="Studio" title="Prenota la tua session">
-                Registri nel mio studio oppure mi mandi le tracce per il mix, anche a distanza da qualsiasi città: scegli cosa ti serve, mandami la richiesta e ti confermo la disponibilità in chat.
+                Registri nel mio studio oppure mi mandi le tracce per il mix, anche a distanza da qualsiasi città: scegli cosa ti serve, mandami la richiesta e
+                ti confermo la disponibilità in chat.
             </SectionTitle>
 
             <StudioGallery />
@@ -112,7 +106,9 @@ export function Booking() {
                                 : `${formatPrice(s.id === 'mix' ? studio.mixPrice : studio.mixMasterPrice)} a brano`}
                         </span>
                         {s.id !== 'rec' && (
-                            <span className="mt-2 hidden w-fit border border-neon/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-neon sm:block">Anche a distanza</span>
+                            <span className="mt-2 hidden w-fit border border-neon/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-neon sm:block">
+                                Anche a distanza
+                            </span>
                         )}
                     </button>
                 ))}
@@ -185,14 +181,21 @@ export function Booking() {
                                             className={`license-opt !p-3 sm:!p-4 ${pkg === i ? 'license-opt--on' : ''}`}
                                             aria-pressed={pkg === i}
                                         >
-                                            <span className="block font-display text-sm font-bold uppercase text-cream sm:text-lg">{r.label ?? `${r.hours} ore`}</span>
+                                            <span className="block font-display text-sm font-bold uppercase text-cream sm:text-lg">
+                                                {r.label ?? `${r.hours} ore`}
+                                            </span>
                                             <span className="text-sm text-neon">{formatPrice(r.price)}</span>
                                         </button>
                                     ))}
                                 </div>
                             </div>
                             <label className="flex cursor-pointer items-start gap-3 border border-cream/10 p-4 transition-colors hover:border-cream/30">
-                                <input type="checkbox" checked={addMix} onChange={(e) => setAddMix(e.target.checked)} className="mt-1 h-4 w-4 accent-[#8ef926]" />
+                                <input
+                                    type="checkbox"
+                                    checked={addMix}
+                                    onChange={(e) => setAddMix(e.target.checked)}
+                                    className="mt-1 h-4 w-4 accent-[#8ef926]"
+                                />
                                 <span>
                                     <span className="block font-display text-sm font-bold uppercase text-cream">Aggiungi Mix & Master</span>
                                     <span className="text-sm text-cream/50">
@@ -219,7 +222,13 @@ export function Booking() {
                                 <span>Tempistiche</span>
                                 <div className="flex flex-wrap gap-2">
                                     {deadlines.map((d) => (
-                                        <button key={d} type="button" onClick={() => setDeadline(d)} className={`chip ${deadline === d ? 'chip--on' : ''}`} aria-pressed={deadline === d}>
+                                        <button
+                                            key={d}
+                                            type="button"
+                                            onClick={() => setDeadline(d)}
+                                            className={`chip ${deadline === d ? 'chip--on' : ''}`}
+                                            aria-pressed={deadline === d}
+                                        >
                                             {d}
                                         </button>
                                     ))}
@@ -231,7 +240,13 @@ export function Booking() {
                     <div className="grid gap-4 sm:grid-cols-2">
                         <label className="field">
                             <span>Nome</span>
-                            <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input" autoComplete="name" />
+                            <input
+                                required
+                                value={form.name}
+                                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                className="input"
+                                autoComplete="name"
+                            />
                         </label>
                         <label className="field">
                             <span>Nome d'arte</span>
@@ -245,7 +260,9 @@ export function Booking() {
                             value={form.notes}
                             onChange={(e) => setForm({ ...form, notes: e.target.value })}
                             className="input resize-none"
-                            placeholder={isRec ? 'Quanti pezzi vuoi registrare, reference, se porti il tuo beat…' : 'Reference, stile, cosa vuoi che risalti nel mix…'}
+                            placeholder={
+                                isRec ? 'Quanti pezzi vuoi registrare, reference, se porti il tuo beat…' : 'Reference, stile, cosa vuoi che risalti nel mix…'
+                            }
                         />
                     </label>
                 </div>
@@ -296,7 +313,9 @@ export function Booking() {
                             <MailIcon className="h-4 w-4" /> Prenota via email
                         </a>
                     </div>
-                    <p className="mt-4 text-xs text-cream/40">La prenotazione è confermata solo dopo la mia risposta. Prezzi indicativi, li definiamo insieme.</p>
+                    <p className="mt-4 text-xs text-cream/40">
+                        La prenotazione è confermata solo dopo la mia risposta. Prezzi indicativi, li definiamo insieme.
+                    </p>
                 </aside>
             </form>
         </section>
@@ -317,13 +336,23 @@ function Songs({ value, onChange }: { value: number; onChange: (n: number) => vo
         <div className="field">
             <span>Numero di brani</span>
             <div className="flex w-fit items-center border border-cream/15">
-                <button type="button" onClick={() => onChange(Math.max(1, value - 1))} className="h-11 w-11 text-xl text-cream/70 hover:text-neon" aria-label="Un brano in meno">
+                <button
+                    type="button"
+                    onClick={() => onChange(Math.max(1, value - 1))}
+                    className="h-11 w-11 text-xl text-cream/70 hover:text-neon"
+                    aria-label="Un brano in meno"
+                >
                     −
                 </button>
                 <span className="w-12 text-center font-display text-xl font-bold text-cream" aria-live="polite">
                     {value}
                 </span>
-                <button type="button" onClick={() => onChange(Math.min(20, value + 1))} className="h-11 w-11 text-xl text-cream/70 hover:text-neon" aria-label="Un brano in più">
+                <button
+                    type="button"
+                    onClick={() => onChange(Math.min(20, value + 1))}
+                    className="h-11 w-11 text-xl text-cream/70 hover:text-neon"
+                    aria-label="Un brano in più"
+                >
                     +
                 </button>
             </div>
@@ -361,10 +390,10 @@ function StudioGallery() {
                         type="button"
                         onClick={() => setOpen(i)}
                         style={{ transitionDelay: `${i * 80}ms` }}
-                        className={`reveal studio-photo ${p.cls}`}
+                        className={`reveal reveal--clip studio-photo ${p.cls}`}
                         aria-label={`Apri foto: ${p.alt}`}
                     >
-                        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+                        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" className="parallax" data-parallax="0.06" />
                     </button>
                 ))}
             </div>
@@ -377,8 +406,21 @@ function StudioGallery() {
                 ))}
             </ul>
             {open !== null && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4 backdrop-blur" onClick={() => setOpen(null)} role="dialog" aria-modal="true">
-                    <img src={photos[open].src} alt={photos[open].alt} className="modal-in max-h-[85vh] max-w-full border border-neon/40 object-contain" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % photos.length); }} />
+                <div
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4 backdrop-blur"
+                    onClick={() => setOpen(null)}
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <img
+                        src={photos[open].src}
+                        alt={photos[open].alt}
+                        className="modal-in max-h-[85vh] max-w-full border border-neon/40 object-contain"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setOpen((open + 1) % photos.length);
+                        }}
+                    />
                     <button type="button" className="absolute right-4 top-4 p-2 text-cream hover:text-neon" aria-label="Chiudi" onClick={() => setOpen(null)}>
                         <CloseIcon className="h-7 w-7" />
                     </button>
