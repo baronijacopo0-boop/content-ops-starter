@@ -30,8 +30,8 @@ export default function Home() {
                 <link rel="apple-touch-icon" href="/images/jsf/apple-touch-icon.png" />
                 <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
             </Head>
+            <PcIntro />
             <div className="jsf min-h-screen bg-ink font-body text-cream antialiased">
-                <PcIntro />
                 <ScrollFx />
                 <Nav />
                 <main>

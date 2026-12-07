@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Intro della home: un portatile si apre, lo schermo si accende con il logo e poi
 // "entri" nello schermo e compare il sito. Si salta con un click o un tasto.
-// Lo script in <head> (introBootScript) decide prima del primo disegno se mostrarla:
-// niente intro senza JavaScript, con "riduci movimento" o se apri un link con #.
+// Lo script in <head> (introBootScript) la attiva prima del primo disegno:
+// niente intro senza JavaScript o se apri il link condiviso di un beat (#beat=...).
 
 const TOTAL = 4200; // durata in ms, deve combaciare con le animazioni in main.css
 const OUT = 450;
 
-export const introBootScript = `(function(){try{var d=document.documentElement;if(location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('pc-intro-on');}catch(e){}})();`;
+export const introBootScript = `(function(){try{if(/^#beat=/.test(location.hash))return;document.documentElement.classList.add('pc-intro-on');}catch(e){}})();`;
 
 export function PcIntro() {
     const [state, setState] = useState<'run' | 'out' | 'done'>('run');
@@ -17,6 +17,9 @@ export function PcIntro() {
     const finish = useCallback(() => {
         setState('done');
         document.documentElement.classList.remove('pc-intro-on');
+        // link a una sezione (es. #contatti): dopo l'intro ci porto lì
+        const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+        target?.scrollIntoView();
     }, []);
 
     const skip = useCallback(() => {
