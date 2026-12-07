@@ -781,6 +781,36 @@
         translate: var(--dx, 0px) 0;
     }
 
+    /* Transizione tra le sezioni (scene) mentre scorri */
+    .scene-fx .jsf .scene {
+        position: relative;
+        isolation: isolate;
+        background: radial-gradient(120% 60% at 50% 0%, rgba(142, 249, 38, calc((1 - var(--e, 1)) * 0.12)), transparent 70%), #000;
+    }
+    .scene-fx .jsf .scene--entering {
+        clip-path: inset(0 calc((1 - var(--e)) * 7vw) 0 calc((1 - var(--e)) * 7vw) round calc((1 - var(--e)) * 56px) calc((1 - var(--e)) * 56px) 0 0);
+    }
+    .scene-fx .jsf .scene--entering::before {
+        content: '';
+        @apply pointer-events-none absolute inset-0 z-10;
+        border-top: 2px solid rgba(142, 249, 38, calc((1 - var(--e)) * 1.6));
+        border-radius: calc((1 - var(--e)) * 56px) calc((1 - var(--e)) * 56px) 0 0;
+        box-shadow: inset 0 24px 48px -24px rgba(142, 249, 38, calc((1 - var(--e)) * 0.9));
+    }
+    .scene-fx .jsf .scene--entering > * {
+        translate: 0 calc((1 - var(--e)) * 140px);
+        scale: calc(0.94 + var(--e) * 0.06);
+    }
+    .scene-fx .jsf .scene--leaving {
+        transform-origin: 50% 100%;
+        transform: scale(calc(1 - var(--l) * 0.08));
+    }
+    .scene-fx .jsf .scene--leaving::after {
+        content: '';
+        @apply pointer-events-none absolute inset-0 z-10 bg-ink;
+        opacity: calc(var(--l) * 0.85);
+    }
+
     /* Striscia che scorre */
     .jsf .marquee {
         @apply relative overflow-hidden border-y border-neon/30 bg-neon py-3 text-ink;

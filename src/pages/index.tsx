@@ -34,13 +34,13 @@ export default function Home() {
                 <main>
                     <Hero />
                     <Marquee items={['Trap', 'Hip Hop', 'Boom Bap', 'Philly', 'prod. JSF', 'Beat su misura', 'Mix & Master']} />
-                    <BeatStore onBuy={buy} />
-                    <Licenses />
-                    <Services />
-                    <Booking />
+                    <div className="scene"><BeatStore onBuy={buy} /></div>
+                    <div className="scene"><Licenses /></div>
+                    <div className="scene"><Services /></div>
+                    <div className="scene"><Booking /></div>
                     <Marquee items={['Premi play', 'Sei fuori', 'Jacopo Sei Fuori', 'JSF', 'Premi play', 'Sei fuori']} />
-                    <About />
-                    <Contact />
+                    <div className="scene"><About /></div>
+                    <div className="scene"><Contact /></div>
                 </main>
                 <Footer />
                 <PlayerBar onBuy={buy} />

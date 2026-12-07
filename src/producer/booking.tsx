@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { contactLinks, formatPrice, studio, type StudioService } from './data';
 import { SectionTitle } from './sections';
 import { CloseIcon, MailIcon, WhatsappIcon } from './ui';
@@ -405,9 +406,10 @@ function StudioGallery() {
                     </li>
                 ))}
             </ul>
-            {open !== null && (
+            {open !== null &&
+                createPortal(
                 <div
-                    className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4 backdrop-blur"
+                    className="jsf fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4 backdrop-blur"
                     onClick={() => setOpen(null)}
                     role="dialog"
                     aria-modal="true"
@@ -425,8 +427,9 @@ function StudioGallery() {
                         <CloseIcon className="h-7 w-7" />
                     </button>
                     <p className="absolute inset-x-0 bottom-6 text-center text-sm text-cream/60">{photos[open].alt}</p>
-                </div>
-            )}
+                </div>,
+                document.body
+                )}
         </div>
     );
 }

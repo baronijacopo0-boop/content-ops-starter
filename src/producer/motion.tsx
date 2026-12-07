@@ -332,7 +332,12 @@ export function ScrollFx() {
         const root = document.documentElement;
         const hero = document.getElementById('top');
         let items: HTMLElement[] = [];
-        const collect = () => (items = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax],[data-drift]')));
+        let scenes: HTMLElement[] = [];
+        const collect = () => {
+            items = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax],[data-drift]'));
+            scenes = Array.from(document.querySelectorAll<HTMLElement>('.scene'));
+        };
+        root.classList.add('scene-fx');
         collect();
         const mo = new MutationObserver(collect);
         mo.observe(document.body, { childList: true, subtree: true });
@@ -359,6 +364,19 @@ export function ScrollFx() {
                 if (el.dataset.parallax) el.style.setProperty('--py', `${(d * -parseFloat(el.dataset.parallax)).toFixed(1)}px`);
                 if (el.dataset.drift) el.style.setProperty('--dx', `${(d * parseFloat(el.dataset.drift)).toFixed(1)}px`);
             }
+            // Transizione tra sezioni: la nuova entra come una scheda che si allarga a tutto schermo
+            // (bordo neon, angoli arrotondati), quella che lasci si rimpicciolisce e si scurisce.
+            for (const el of scenes) {
+                const r = el.getBoundingClientRect();
+                const e = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.75)));
+                const l = Math.max(0, Math.min(1, (vh * 0.65 - r.bottom) / (vh * 0.65)));
+                if ((r.bottom < -50 || r.top > vh + 50) && el.style.getPropertyValue('--l') === l.toFixed(3)) continue;
+                const ease = 1 - Math.pow(1 - e, 3);
+                el.style.setProperty('--e', ease.toFixed(3));
+                el.style.setProperty('--l', l.toFixed(3));
+                el.classList.toggle('scene--entering', e < 1);
+                el.classList.toggle('scene--leaving', l > 0);
+            }
             if (Math.abs(vel) > 0.05) raf = requestAnimationFrame(frame);
             else {
                 running = false;
@@ -376,6 +394,7 @@ export function ScrollFx() {
         return () => {
             cancelAnimationFrame(raf);
             mo.disconnect();
+            root.classList.remove('scene-fx');
             window.removeEventListener('scroll', kick);
             window.removeEventListener('resize', kick);
         };
