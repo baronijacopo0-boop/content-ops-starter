@@ -408,10 +408,89 @@
     }
 
     .jsf .beat-row {
-        @apply flex items-center gap-4 border border-cream/10 bg-[#060606] p-3 pr-4 transition-colors hover:border-cream/25 sm:gap-5;
+        @apply relative overflow-hidden border border-cream/10 bg-[#060606] transition-colors duration-300 hover:border-cream/25;
+    }
+    /* luce che segue il mouse */
+    .jsf .beat-row::before {
+        content: '';
+        @apply pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(142, 249, 38, 0.09), transparent 60%);
+    }
+    .jsf .beat-row:hover::before {
+        opacity: 1;
     }
     .jsf .beat-row--on {
         @apply border-neon/50 bg-[#0a1006];
+    }
+    .jsf .beat-row--open {
+        @apply border-cream/30;
+    }
+    .jsf .beat-row--flash {
+        animation: row-flash 1.6s ease-out;
+    }
+    .jsf .beat-glow {
+        @apply pointer-events-none absolute inset-0;
+        box-shadow: inset 4px 0 0 #8ef926, inset 0 0 calc(10px + var(--bass, 0) * 70px) rgba(142, 249, 38, calc(0.08 + var(--bass, 0) * 0.35));
+    }
+    .jsf .beat-details {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .jsf .beat-row--open .beat-details {
+        grid-template-rows: 1fr;
+    }
+    .jsf .fav-btn {
+        @apply flex h-10 w-10 shrink-0 items-center justify-center text-cream/35 transition-all hover:scale-110 hover:text-cream;
+    }
+    .jsf .fav-btn--on {
+        @apply text-neon;
+        animation: heart-pop 0.4s ease-out;
+        filter: drop-shadow(0 0 8px rgba(142, 249, 38, 0.6));
+    }
+    .jsf .quick-lic {
+        @apply border border-cream/15 bg-ink p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-neon;
+    }
+    .jsf .quick-lic--hot {
+        @apply border-neon/60;
+        box-shadow: 0 0 24px rgba(142, 249, 38, 0.12);
+    }
+    .jsf .genre-tiles {
+        scrollbar-width: none;
+    }
+    .jsf .genre-tile {
+        @apply relative min-w-[9.5rem] shrink-0 overflow-hidden border border-cream/15 bg-[#060606] p-4 text-left text-cream/70 transition-all duration-300 hover:-translate-y-1 hover:border-cream/40 hover:text-cream sm:min-w-0 sm:p-5;
+    }
+    .jsf .genre-tile::after {
+        content: '';
+        @apply pointer-events-none absolute -bottom-10 -right-10 h-28 w-28 rounded-full opacity-0 transition-opacity duration-300;
+        background: radial-gradient(circle, rgba(142, 249, 38, 0.35), transparent 70%);
+    }
+    .jsf .genre-tile:hover::after {
+        opacity: 0.6;
+    }
+    .jsf .genre-tile--on {
+        @apply border-neon bg-neon text-ink hover:text-ink;
+        box-shadow: 0 0 34px rgba(142, 249, 38, 0.35);
+    }
+    .jsf .tile-eq {
+        @apply flex h-3 items-end gap-[2px];
+    }
+    .jsf .tile-eq i {
+        @apply block w-[3px] bg-current opacity-40;
+        height: 30%;
+    }
+    .jsf .tile-eq--on i {
+        opacity: 1;
+        height: 100%;
+        transform-origin: bottom;
+        animation: eq 0.6s ease-in-out infinite alternate;
+    }
+    .jsf .tile-eq--on i:nth-child(2) {
+        animation-delay: -0.3s;
+    }
+    .jsf .tile-eq--on i:nth-child(3) {
+        animation-delay: -0.6s;
     }
 
     .jsf .license {
@@ -720,6 +799,15 @@
 }
 @keyframes total-pop {
     0% { transform: scale(1.15); color: #fbf5e0; }
+    100% { transform: scale(1); }
+}
+@keyframes row-flash {
+    0%, 30% { box-shadow: 0 0 0 2px #8ef926, 0 0 40px rgba(142, 249, 38, 0.5); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes heart-pop {
+    0% { transform: scale(0.7); }
+    60% { transform: scale(1.3); }
     100% { transform: scale(1); }
 }
 @keyframes modal-in {

@@ -1,0 +1,449 @@
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { beats, formatPrice, formatTime, genres, licenses, type Beat } from './data';
+import { useBass } from './motion';
+import { usePlayer } from './player';
+import { SectionTitle } from './sections';
+import { CartIcon, EqBars, PauseIcon, PlayIcon, Waveform } from './ui';
+
+const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const genreInfo: Record<string, string> = {
+    Trap: '808 pesanti, hi-hat in rullo e melodie scure.',
+    'Hip Hop': 'Groove e batterie piene: spazio alle barre.',
+    'Boom Bap': 'Campioni, batterie secche e swing old school.',
+    Philly: 'Bounce di Philadelphia: 808 che scivolano, hi-hat serrati e campioni tagliati.'
+};
+
+// Fasce di tempo per il filtro BPM
+const tempos = [
+    { id: 'all', label: 'Tutti i BPM', test: () => true },
+    { id: 'slow', label: 'Lenti · <100', test: (b: Beat) => b.bpm < 100 },
+    { id: 'mid', label: 'Medi · 100–140', test: (b: Beat) => b.bpm >= 100 && b.bpm <= 140 },
+    { id: 'fast', label: 'Veloci · >140', test: (b: Beat) => b.bpm > 140 }
+];
+
+// Preferiti salvati nel browser di chi visita (solo comodità, nessun account)
+const FAV_KEY = 'jsf-preferiti';
+function useFavorites() {
+    const [favs, setFavs] = useState<string[]>([]);
+    useEffect(() => {
+        try {
+            setFavs(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+        } catch {
+            /* storage non disponibile */
+        }
+    }, []);
+    const toggle = (slug: string) =>
+        setFavs((prev) => {
+            const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug];
+            try {
+                localStorage.setItem(FAV_KEY, JSON.stringify(next));
+            } catch {
+                /* ignora */
+            }
+            return next;
+        });
+    return { favs, toggle };
+}
+
+const HeartIcon = ({ filled, className = 'h-4 w-4' }: { filled: boolean; className?: string }) => (
+    <svg viewBox="0 0 24 24" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path
+            d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
+            strokeLinejoin="round"
+        />
+    </svg>
+);
+const DiceIcon = ({ className = 'h-4 w-4' }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="8" cy="8" r="1.3" fill="currentColor" />
+        <circle cx="16" cy="16" r="1.3" fill="currentColor" />
+        <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+        <circle cx="16" cy="8" r="1.3" fill="currentColor" />
+        <circle cx="8" cy="16" r="1.3" fill="currentColor" />
+    </svg>
+);
+const ShareIcon = ({ className = 'h-4 w-4' }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M10 14l11-11M21 3h-6M21 3v6M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+const ChevronIcon = ({ open }: { open: boolean }) => (
+    <svg
+        viewBox="0 0 24 24"
+        className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        aria-hidden="true"
+    >
+        <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+
+// Bagliore che pulsa sui bassi: montato solo sulla riga del beat in riproduzione
+function BassGlow() {
+    const ref = useBass<HTMLSpanElement>();
+    return <span ref={ref} className="beat-glow" aria-hidden="true" />;
+}
+
+export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => void }) {
+    const { current, playing, toggle, play, time, duration, seek } = usePlayer();
+    const { favs, toggle: toggleFav } = useFavorites();
+    const [tag, setTag] = useState('Tutti');
+    const [tempo, setTempo] = useState('all');
+    const [onlyFavs, setOnlyFavs] = useState(false);
+    const [query, setQuery] = useState('');
+    const [sort, setSort] = useState<'default' | 'bpm-asc' | 'bpm-desc'>('default');
+    const [open, setOpen] = useState<string | null>(null);
+    const [copied, setCopied] = useState<string | null>(null);
+    const [flash, setFlash] = useState<string | null>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+
+    const list = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        const t = tempos.find((x) => x.id === tempo)!;
+        const out = beats.filter(
+            (b) =>
+                (tag === 'Tutti' || b.tags.includes(tag)) &&
+                t.test(b) &&
+                (!onlyFavs || favs.includes(b.slug)) &&
+                (!q || [b.title, b.key, b.mood, String(b.bpm), ...b.tags].join(' ').toLowerCase().includes(q))
+        );
+        if (sort === 'bpm-asc') out.sort((a, b) => a.bpm - b.bpm);
+        if (sort === 'bpm-desc') out.sort((a, b) => b.bpm - a.bpm);
+        return out;
+    }, [tag, tempo, onlyFavs, favs, query, sort]);
+
+    // Con un filtro di stile attivo mostro anche i beat che lo hanno come stile secondario
+    const groups =
+        tag === 'Tutti'
+            ? genres.map((genre) => ({ genre, items: list.filter((b) => b.tags[0] === genre) })).filter((g) => g.items.length > 0)
+            : list.length
+              ? [{ genre: tag, items: list }]
+              : [];
+
+    const counts = useMemo(() => Object.fromEntries(genres.map((g) => [g, beats.filter((b) => b.tags.includes(g)).length])), []);
+    const filtersOn = tag !== 'Tutti' || tempo !== 'all' || onlyFavs || query !== '';
+    const reset = () => {
+        setTag('Tutti');
+        setTempo('all');
+        setOnlyFavs(false);
+        setQuery('');
+    };
+
+    const reveal = (slug: string) => {
+        setOpen(slug);
+        setFlash(slug);
+        window.setTimeout(() => setFlash(null), 1600);
+        window.setTimeout(() => document.getElementById(`beat-${slug}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    };
+
+    const surprise = () => {
+        const pool = (list.length ? list : beats).filter((b) => b.slug !== current?.slug);
+        const pick = pool[Math.floor(Math.random() * pool.length)] ?? beats[0];
+        play(pick);
+        reveal(pick.slug);
+    };
+
+    const share = async (b: Beat) => {
+        const url = `${location.origin}${location.pathname}#beat=${b.slug}`;
+        try {
+            if (navigator.share && window.matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `${b.title} – prod. JSF`, url });
+            else await navigator.clipboard.writeText(url);
+            setCopied(b.slug);
+            window.setTimeout(() => setCopied(null), 1800);
+        } catch {
+            /* condivisione annullata */
+        }
+    };
+
+    // Link diretto a un beat (#beat=slug): lo apro ed evidenzio
+    useEffect(() => {
+        const m = location.hash.match(/^#beat=([\w-]+)/);
+        if (m && beats.some((b) => b.slug === m[1])) reveal(m[1]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Bagliore che segue il mouse sulle righe
+    const onMove = (e: PointerEvent<HTMLDivElement>) => {
+        const row = (e.target as HTMLElement).closest<HTMLElement>('.beat-row');
+        if (!row) return;
+        const r = row.getBoundingClientRect();
+        row.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        row.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+
+    const stop = (e: MouseEvent) => e.stopPropagation();
+
+    return (
+        <section id="beat" className="section">
+            <SectionTitle kicker="Beat store" title="I beat, stile per stile">
+                Scegli uno stile, premi play e apri un beat per vedere tutti i dettagli e le licenze.
+            </SectionTitle>
+
+            {/* Scelta dello stile: schede grandi */}
+            <div className="genre-tiles -mx-4 mb-6 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0">
+                {['Tutti', ...genres].map((g, i) => {
+                    const on = tag === g;
+                    const live = playing && current && (g === 'Tutti' || current.tags.includes(g));
+                    return (
+                        <button
+                            key={g}
+                            onClick={() => setTag(g)}
+                            style={{ transitionDelay: `${i * 60}ms` }}
+                            className={`reveal genre-tile ${on ? 'genre-tile--on' : ''}`}
+                            aria-pressed={on}
+                        >
+                            <span className="flex items-center justify-between gap-2">
+                                <span className="font-display text-xs font-bold tracking-[0.2em] opacity-70">
+                                    {g === 'Tutti' ? beats.length : counts[g]} BEAT
+                                </span>
+                                <span className={`tile-eq ${live ? 'tile-eq--on' : ''}`} aria-hidden="true">
+                                    <i />
+                                    <i />
+                                    <i />
+                                </span>
+                            </span>
+                            <span className="mt-6 block font-display text-2xl font-bold uppercase leading-none sm:text-3xl">{g}</span>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Filtri secondari */}
+            <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex min-w-0 flex-wrap gap-2">
+                    {tempos.map((t) => (
+                        <button key={t.id} onClick={() => setTempo(t.id)} className={`chip ${tempo === t.id ? 'chip--on' : ''}`} aria-pressed={tempo === t.id}>
+                            {t.label}
+                        </button>
+                    ))}
+                    <button
+                        onClick={() => setOnlyFavs(!onlyFavs)}
+                        className={`chip inline-flex items-center gap-2 ${onlyFavs ? 'chip--on' : ''}`}
+                        aria-pressed={onlyFavs}
+                    >
+                        <HeartIcon filled={onlyFavs || favs.length > 0} className="h-3.5 w-3.5" /> Preferiti {favs.length > 0 && `(${favs.length})`}
+                    </button>
+                </div>
+                <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
+                    <button onClick={surprise} className="btn-ghost !px-4 !py-2.5 text-xs" title="Fai partire un beat a caso">
+                        <DiceIcon /> Sorprendimi
+                    </button>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Cerca titolo, BPM, key…"
+                        className="input min-w-0 flex-1 lg:w-44 lg:flex-none"
+                        aria-label="Cerca beat"
+                    />
+                    <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="input" aria-label="Ordina">
+                        <option value="default">Più recenti</option>
+                        <option value="bpm-asc">BPM ↑</option>
+                        <option value="bpm-desc">BPM ↓</option>
+                    </select>
+                </div>
+            </div>
+
+            {list.length === 0 && (
+                <div className="flex flex-col items-center gap-4 border border-dashed border-cream/15 py-14 text-center text-cream/50">
+                    {onlyFavs && favs.length === 0 ? 'Non hai ancora preferiti: tocca il cuore su un beat per salvarlo qui.' : 'Nessun beat con questi filtri.'}
+                    <button onClick={reset} className="chip">
+                        Mostra tutti
+                    </button>
+                </div>
+            )}
+
+            <div ref={listRef} onPointerMove={onMove} className="flex flex-col gap-16">
+                {groups.map((g) => (
+                    <div key={g.genre} id={`stile-${slugify(g.genre)}`} className="scroll-mt-24">
+                        <div className="reveal mb-5 flex flex-wrap items-end gap-x-6 gap-y-2 border-b border-cream/10 pb-4">
+                            <h3 className="genre-title font-display text-3xl font-bold uppercase leading-none text-cream sm:text-4xl">{g.genre}</h3>
+                            <span className="mb-1 font-display text-xs font-bold uppercase tracking-[0.25em] text-neon">{g.items.length} beat</span>
+                            <p className="mb-0.5 w-full text-sm text-cream/50 sm:ml-auto sm:w-auto sm:text-right">{genreInfo[g.genre]}</p>
+                        </div>
+                        <ul className="flex flex-col gap-3">
+                            {g.items.map((b, i) => {
+                                const isCurrent = current?.slug === b.slug;
+                                const isOn = isCurrent && playing;
+                                const isOpen = open === b.slug;
+                                const isFav = favs.includes(b.slug);
+                                const progress = isCurrent ? time / (duration || b.duration) : 0;
+                                return (
+                                    <li
+                                        key={b.slug}
+                                        id={`beat-${b.slug}`}
+                                        style={{ transitionDelay: `${Math.min(i, 8) * 60}ms` }}
+                                        className={`reveal beat-row scroll-mt-28 ${isCurrent ? 'beat-row--on' : ''} ${isOpen ? 'beat-row--open' : ''} ${flash === b.slug ? 'beat-row--flash' : ''}`}
+                                    >
+                                        {isOn && <BassGlow />}
+                                        <div
+                                            className="relative flex cursor-pointer items-center gap-3 p-3 pr-3 sm:gap-5 sm:pr-4"
+                                            onClick={() => setOpen(isOpen ? null : b.slug)}
+                                            role="button"
+                                            tabIndex={0}
+                                            aria-expanded={isOpen}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' && e.target === e.currentTarget) setOpen(isOpen ? null : b.slug);
+                                            }}
+                                        >
+                                            <span className="hidden w-6 text-right font-display text-sm text-cream/30 sm:block">
+                                                {String(i + 1).padStart(2, '0')}
+                                            </span>
+                                            <button
+                                                onClick={(e) => {
+                                                    stop(e);
+                                                    toggle(b);
+                                                }}
+                                                className="play-btn"
+                                                aria-label={isOn ? `Pausa ${b.title}` : `Riproduci ${b.title}`}
+                                            >
+                                                {isOn ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="ml-0.5 h-4 w-4" />}
+                                            </button>
+                                            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                                                <div className="flex items-center gap-2">
+                                                    <h3 className="truncate font-display text-lg font-bold uppercase text-cream">{b.title}</h3>
+                                                    {isCurrent && <EqBars playing={playing} />}
+                                                </div>
+                                                <p className="text-xs uppercase tracking-wider text-cream/50">
+                                                    {b.bpm} BPM · {b.key} · {formatTime(b.duration)}
+                                                </p>
+                                            </div>
+                                            <div className="hidden flex-1 md:block" onClick={stop}>
+                                                <Waveform
+                                                    peaks={b.peaks}
+                                                    progress={progress}
+                                                    onSeek={isCurrent ? seek : () => toggle(b)}
+                                                    className="h-10"
+                                                    active={isCurrent}
+                                                />
+                                            </div>
+                                            <div className="hidden w-44 justify-end gap-1.5 xl:flex">
+                                                {b.tags.slice(1).map((t) => (
+                                                    <span key={t} className="tag !text-neon/80">
+                                                        #{t.toLowerCase()}
+                                                    </span>
+                                                ))}
+                                                <span className="tag">#{b.mood.toLowerCase()}</span>
+                                            </div>
+                                            <button
+                                                onClick={(e) => {
+                                                    stop(e);
+                                                    toggleFav(b.slug);
+                                                }}
+                                                className={`fav-btn ${isFav ? 'fav-btn--on' : ''}`}
+                                                aria-pressed={isFav}
+                                                aria-label={isFav ? `Togli ${b.title} dai preferiti` : `Aggiungi ${b.title} ai preferiti`}
+                                            >
+                                                <HeartIcon filled={isFav} />
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    stop(e);
+                                                    onBuy(b);
+                                                }}
+                                                className="btn-buy"
+                                                aria-label={`Acquista ${b.title}`}
+                                            >
+                                                <CartIcon />
+                                                <span className="hidden sm:inline">{formatPrice(b.priceFrom)}</span>
+                                            </button>
+                                            <span className="hidden text-cream/40 sm:block">
+                                                <ChevronIcon open={isOpen} />
+                                            </span>
+                                        </div>
+
+                                        {/* Dettagli del beat */}
+                                        <div className="beat-details" aria-hidden={!isOpen}>
+                                            <div className="overflow-hidden">
+                                                <div className="border-t border-cream/10 p-4 sm:p-6">
+                                                    <Waveform
+                                                        peaks={b.peaks}
+                                                        progress={progress}
+                                                        onSeek={(f) => {
+                                                            if (isCurrent) seek(f);
+                                                            else {
+                                                                play(b);
+                                                                window.setTimeout(() => seek(f), 150);
+                                                            }
+                                                        }}
+                                                        className="h-16 sm:h-20"
+                                                        bars={120}
+                                                        active={isCurrent}
+                                                    />
+                                                    <div className="mt-2 flex justify-between text-xs text-cream/40">
+                                                        <span>{formatTime(isCurrent ? time : 0)}</span>
+                                                        <span>Tocca l&apos;onda per saltare in un punto</span>
+                                                        <span>{formatTime(b.duration)}</span>
+                                                    </div>
+
+                                                    <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+                                                        {[
+                                                            ['BPM', String(b.bpm)],
+                                                            ['Tonalità', b.key],
+                                                            ['Durata', formatTime(b.duration)],
+                                                            ['Mood', b.mood],
+                                                            ['Stile', b.tags.join(' · ')]
+                                                        ].map(([k, v]) => (
+                                                            <div key={k}>
+                                                                <dt className="stat-label">{k}</dt>
+                                                                <dd className="mt-1 font-display text-lg font-bold text-cream">{v}</dd>
+                                                            </div>
+                                                        ))}
+                                                    </dl>
+
+                                                    <p className="mt-6 stat-label">Scegli la licenza</p>
+                                                    <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                                                        {licenses.map((l) => (
+                                                            <button
+                                                                key={l.id}
+                                                                onClick={() => onBuy(b, l.id)}
+                                                                className={`quick-lic ${l.highlight ? 'quick-lic--hot' : ''}`}
+                                                                tabIndex={isOpen ? 0 : -1}
+                                                            >
+                                                                <span className="block font-display text-sm font-bold uppercase text-cream">{l.name}</span>
+                                                                <span className="block font-display text-lg font-bold text-neon">{formatPrice(l.price)}</span>
+                                                                <span className="mt-1 block text-[11px] leading-snug text-cream/45">{l.files}</span>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+
+                                                    <div className="mt-5 flex flex-wrap gap-2">
+                                                        <button
+                                                            onClick={() => share(b)}
+                                                            className="chip inline-flex items-center gap-2"
+                                                            tabIndex={isOpen ? 0 : -1}
+                                                        >
+                                                            <ShareIcon className="h-3.5 w-3.5" /> {copied === b.slug ? 'Link copiato!' : 'Condividi'}
+                                                        </button>
+                                                        <button
+                                                            onClick={() => toggleFav(b.slug)}
+                                                            className={`chip inline-flex items-center gap-2 ${isFav ? 'chip--on' : ''}`}
+                                                            tabIndex={isOpen ? 0 : -1}
+                                                        >
+                                                            <HeartIcon filled={isFav} className="h-3.5 w-3.5" />{' '}
+                                                            {isFav ? 'Nei preferiti' : 'Salva nei preferiti'}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            {filtersOn && list.length > 0 && (
+                <div className="mt-10 text-center">
+                    <button onClick={reset} className="chip">
+                        Togli i filtri
+                    </button>
+                </div>
+            )}
+        </section>
+    );
+}

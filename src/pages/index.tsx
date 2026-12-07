@@ -4,13 +4,15 @@ import { producer, type Beat } from '../producer/data';
 import { Booking } from '../producer/booking';
 import { Marquee, useReveal } from '../producer/motion';
 import { PlayerProvider } from '../producer/player';
-import { About, BeatStore, Contact, Footer, Hero, LicenseModal, Licenses, Nav, PlayerBar, Services } from '../producer/sections';
+import { BeatStore } from '../producer/beatstore';
+import { About, Contact, Footer, Hero, LicenseModal, Licenses, Nav, PlayerBar, Services } from '../producer/sections';
 
 const description = `${producer.name} (${producer.short}) – producer trap, hip hop, boom bap e philly. Ascolta i beat, scegli la licenza o richiedi un beat su misura.`;
 
 export default function Home() {
-    const [buying, setBuying] = useState<Beat | null>(null);
+    const [buying, setBuying] = useState<{ beat: Beat; license?: string } | null>(null);
     const close = useCallback(() => setBuying(null), []);
+    const buy = useCallback((beat: Beat, license?: string) => setBuying({ beat, license }), []);
     useReveal();
     return (
         <PlayerProvider>
@@ -31,7 +33,7 @@ export default function Home() {
                 <main>
                     <Hero />
                     <Marquee items={['Trap', 'Hip Hop', 'Boom Bap', 'Philly', 'prod. JSF', 'Beat su misura', 'Mix & Master']} />
-                    <BeatStore onBuy={setBuying} />
+                    <BeatStore onBuy={buy} />
                     <Licenses />
                     <Services />
                     <Booking />
@@ -40,8 +42,8 @@ export default function Home() {
                     <Contact />
                 </main>
                 <Footer />
-                <PlayerBar onBuy={setBuying} />
-                <LicenseModal beat={buying} onClose={close} />
+                <PlayerBar onBuy={buy} />
+                <LicenseModal beat={buying?.beat ?? null} initial={buying?.license} onClose={close} />
             </div>
         </PlayerProvider>
     );
