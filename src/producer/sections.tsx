@@ -348,6 +348,11 @@ export function Contact() {
                         <a href={`https://wa.me/${producer.contacts.whatsapp}`} target="_blank" rel="noreferrer" className="contact-line">
                             <WhatsappIcon /> WhatsApp
                         </a>
+                        {producer.contacts.youtube && (
+                            <a href={producer.contacts.youtube} target="_blank" rel="noreferrer" className="contact-line">
+                                <YoutubeIcon /> YouTube · @jacoposeifuori
+                            </a>
+                        )}
                     </div>
                 </div>
                 <form onSubmit={submit} className="reveal reveal--right flex flex-col gap-4 border border-cream/10 bg-[#070707] p-6 sm:p-8">
