@@ -223,6 +223,64 @@ export function Services() {
     );
 }
 
+// Video YouTube in evidenza: prima solo la copertina (leggera), il player parte al click
+function FeaturedVideo() {
+    const { playing, toggle } = usePlayer();
+    const [on, setOn] = useState(false);
+    const url = producer.contacts.video;
+    const id = url?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1];
+    if (!id) return null;
+    const start = () => {
+        if (playing) toggle(); // metto in pausa il beat se sta suonando
+        setOn(true);
+    };
+    return (
+        <div className="reveal reveal--zoom mt-20">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-cream/10 pb-4">
+                <div>
+                    <p className="eyebrow mb-3">
+                        <span className="h-px w-8 bg-neon" /> Video
+                    </p>
+                    <h3 className="font-display text-3xl font-bold uppercase leading-none text-cream sm:text-4xl">Guarda il video</h3>
+                </div>
+                {producer.contacts.youtube && (
+                    <a
+                        href={producer.contacts.youtube}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 hover:text-neon"
+                    >
+                        <YoutubeIcon className="h-4 w-4" /> Vai al canale
+                    </a>
+                )}
+            </div>
+            <div className="video-frame">
+                {on ? (
+                    <iframe
+                        title="Video di Jacopo Sei Fuori su YouTube"
+                        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        className="absolute inset-0 h-full w-full"
+                    />
+                ) : (
+                    <button type="button" onClick={start} className="video-poster" aria-label="Riproduci il video">
+                        <img
+                            src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+                            alt=""
+                            loading="lazy"
+                            onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
+                        />
+                        <span className="video-play">
+                            <PlayIcon className="ml-1 h-8 w-8" />
+                        </span>
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
 // Brani usciti prodotti da JSF: player Spotify incorporato (caricato solo quando serve)
 function Released() {
     const id = producer.contacts.playlist.split('/playlist/')[1]?.split('?')[0];
@@ -297,6 +355,7 @@ export function About() {
                     </div>
                 </div>
             </div>
+            <FeaturedVideo />
             <Released />
         </section>
     );

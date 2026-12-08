@@ -511,6 +511,26 @@
         @apply overflow-hidden rounded-xl border border-neon/30 bg-[#121212];
         box-shadow: 0 0 50px rgba(142, 249, 38, 0.12);
     }
+    .jsf .video-frame {
+        @apply relative aspect-video overflow-hidden rounded-xl border border-neon/30 bg-[#070707];
+        box-shadow: 0 0 50px rgba(142, 249, 38, 0.12);
+    }
+    .jsf .video-poster {
+        @apply absolute inset-0 block h-full w-full cursor-pointer;
+    }
+    .jsf .video-poster img {
+        @apply h-full w-full object-cover opacity-80 transition duration-500;
+    }
+    .jsf .video-poster:hover img {
+        @apply scale-105 opacity-100;
+    }
+    .jsf .video-play {
+        @apply absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-neon text-ink transition duration-300;
+        box-shadow: 0 0 0 10px rgba(142, 249, 38, 0.2), 0 0 40px rgba(142, 249, 38, 0.6);
+    }
+    .jsf .video-poster:hover .video-play {
+        @apply scale-110;
+    }
     .jsf .studio-photo {
         @apply relative block overflow-hidden border border-cream/10 bg-[#070707];
     }

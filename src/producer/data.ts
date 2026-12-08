@@ -19,6 +19,7 @@ export const producer = {
         spotify: '', // TODO: link profilo (opzionale)
         // Playlist dei brani usciti prodotti da JSF (mostrata in "Chi sono")
         playlist: 'https://open.spotify.com/playlist/6dM7lscwVTrVztTWMxWCfU',
+        video: 'https://www.youtube.com/watch?v=-r8vIazxVLk', // video in evidenza in "Chi sono"
         beatstars: '' // TODO: link store (opzionale)
     }
 };
