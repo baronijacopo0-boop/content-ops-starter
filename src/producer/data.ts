@@ -13,7 +13,7 @@ export const producer = {
     city: 'Italia', // TODO: la tua città
     contacts: {
         email: 'TODO-email@esempio.com', // TODO
-        instagram: 'TODO_instagram', // TODO: handle senza @
+        instagram: 'jacoposeifuori',
         whatsapp: '390000000000', // TODO: numero con prefisso, senza + e spazi
         youtube: 'https://www.youtube.com/@jacoposeifuori',
         spotify: '', // TODO: link profilo (opzionale)
