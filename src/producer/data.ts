@@ -51,21 +51,21 @@ export const genres = ['Trap', 'Hip Hop', 'Boom Bap', 'Philly'];
 
 // BPM e tonalità: i primi 5 stimati via analisi audio, gli altri dai nomi dei file (Strade stimato).
 export const beats: Beat[] = [
-    beat({ slug: 'sei-fuori', title: 'Sei Fuori', bpm: 152, key: 'G# maj', duration: 154, tags: ['Hip Hop', 'Trap'], mood: 'Energico', priceFrom: 19.99, featured: true }),
-    beat({ slug: 'veleno', title: 'Veleno', bpm: 161, key: 'D# min', duration: 169, tags: ['Hip Hop'], mood: 'Aggressivo', priceFrom: 19.99 }),
-    beat({ slug: 'sirene', title: 'Sirene', bpm: 161, key: 'C# min', duration: 170, tags: ['Boom Bap', 'Hip Hop'], mood: 'Cupo', priceFrom: 19.99 }),
-    beat({ slug: 'notte-fonda', title: 'Notte Fonda', bpm: 76, key: 'D# min', duration: 126, tags: ['Hip Hop'], mood: 'Notturno', priceFrom: 19.99 }),
-    beat({ slug: 'luce', title: 'Luce', bpm: 72, key: 'C maj', duration: 132, tags: ['Trap'], mood: 'Melodico', priceFrom: 19.99 }),
-    beat({ slug: 'freddo', title: 'Freddo', bpm: 128, key: 'E min', duration: 227, tags: ['Trap'], mood: 'Gelido', priceFrom: 19.99 }),
-    beat({ slug: 'adrenalina', title: 'Adrenalina', bpm: 163, key: 'A min', duration: 165, tags: ['Boom Bap', 'Hip Hop'], mood: 'Esplosivo', priceFrom: 19.99 }),
-    beat({ slug: 'fuoco', title: 'Fuoco', bpm: 153, key: 'D min', duration: 201, tags: ['Philly', 'Trap'], mood: 'Energico', priceFrom: 19.99 }),
-    beat({ slug: 'corsa', title: 'Corsa', bpm: 130, key: 'G# min', duration: 134, tags: ['Trap'], mood: 'Veloce', priceFrom: 19.99 }),
-    beat({ slug: 'blocco', title: 'Blocco', bpm: 120, key: 'C min', duration: 208, tags: ['Trap'], mood: 'Crudo', priceFrom: 19.99 }),
-    beat({ slug: 'strade', title: 'Strade', bpm: 129, key: 'C# min', duration: 180, tags: ['Trap'], mood: 'Notturno', priceFrom: 19.99 }),
-    beat({ slug: 'ricordi', title: 'Ricordi', bpm: 119, key: 'F min', duration: 178, tags: ['Trap'], mood: 'Malinconico', priceFrom: 19.99 }),
-    beat({ slug: 'frenesia', title: 'Frenesia', bpm: 170, key: 'C min', duration: 181, tags: ['Philly'], mood: 'Aggressivo', priceFrom: 19.99 }),
-    beat({ slug: 'abisso', title: 'Abisso', bpm: 150, key: 'B min', duration: 171, tags: ['Trap'], mood: 'Cupo', priceFrom: 19.99 }),
-    beat({ slug: 'fumo', title: 'Fumo', bpm: 121, key: 'C# min', duration: 159, tags: ['Trap'], mood: 'Rilassato', priceFrom: 19.99 })
+    beat({ slug: 'sei-fuori', title: 'Sei Fuori', bpm: 152, key: 'G# maj', duration: 154, tags: ['Hip Hop', 'Trap'], mood: 'Energico', priceFrom: 10, featured: true }),
+    beat({ slug: 'veleno', title: 'Veleno', bpm: 161, key: 'D# min', duration: 169, tags: ['Hip Hop'], mood: 'Aggressivo', priceFrom: 10 }),
+    beat({ slug: 'sirene', title: 'Sirene', bpm: 161, key: 'C# min', duration: 170, tags: ['Boom Bap', 'Hip Hop'], mood: 'Cupo', priceFrom: 10 }),
+    beat({ slug: 'notte-fonda', title: 'Notte Fonda', bpm: 76, key: 'D# min', duration: 126, tags: ['Hip Hop'], mood: 'Notturno', priceFrom: 10 }),
+    beat({ slug: 'luce', title: 'Luce', bpm: 72, key: 'C maj', duration: 132, tags: ['Trap'], mood: 'Melodico', priceFrom: 10 }),
+    beat({ slug: 'freddo', title: 'Freddo', bpm: 128, key: 'E min', duration: 227, tags: ['Trap'], mood: 'Gelido', priceFrom: 10 }),
+    beat({ slug: 'adrenalina', title: 'Adrenalina', bpm: 163, key: 'A min', duration: 165, tags: ['Boom Bap', 'Hip Hop'], mood: 'Esplosivo', priceFrom: 10 }),
+    beat({ slug: 'fuoco', title: 'Fuoco', bpm: 153, key: 'D min', duration: 201, tags: ['Philly', 'Trap'], mood: 'Energico', priceFrom: 10 }),
+    beat({ slug: 'corsa', title: 'Corsa', bpm: 130, key: 'G# min', duration: 134, tags: ['Trap'], mood: 'Veloce', priceFrom: 10 }),
+    beat({ slug: 'blocco', title: 'Blocco', bpm: 120, key: 'C min', duration: 208, tags: ['Trap'], mood: 'Crudo', priceFrom: 10 }),
+    beat({ slug: 'strade', title: 'Strade', bpm: 129, key: 'C# min', duration: 180, tags: ['Trap'], mood: 'Notturno', priceFrom: 10 }),
+    beat({ slug: 'ricordi', title: 'Ricordi', bpm: 119, key: 'F min', duration: 178, tags: ['Trap'], mood: 'Malinconico', priceFrom: 10 }),
+    beat({ slug: 'frenesia', title: 'Frenesia', bpm: 170, key: 'C min', duration: 181, tags: ['Philly'], mood: 'Aggressivo', priceFrom: 10 }),
+    beat({ slug: 'abisso', title: 'Abisso', bpm: 150, key: 'B min', duration: 171, tags: ['Trap'], mood: 'Cupo', priceFrom: 10 }),
+    beat({ slug: 'fumo', title: 'Fumo', bpm: 121, key: 'C# min', duration: 159, tags: ['Trap'], mood: 'Rilassato', priceFrom: 10 })
 ];
 
 export type License = {
@@ -84,14 +84,14 @@ export const licenses: License[] = [
     {
         id: 'mp3',
         name: 'MP3',
-        price: 19.99,
+        price: 10,
         files: 'Beat in MP3 320kbps con tag',
         perks: usage
     },
     {
         id: 'wav',
         name: 'WAV',
-        price: 34.99,
+        price: 20,
         files: 'Beat in WAV alta qualità + MP3, con tag',
         perks: usage,
         highlight: true
@@ -99,7 +99,7 @@ export const licenses: License[] = [
     {
         id: 'stems',
         name: 'Multitraccia',
-        price: 69.99,
+        price: 30,
         files: 'Stems di tutti gli strumenti + WAV + MP3, con tag',
         perks: ['Tracce separate per mixare il pezzo', ...usage]
     },
