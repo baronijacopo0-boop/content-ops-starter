@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const TOTAL = 4200; // durata in ms, deve combaciare con le animazioni in main.css
 const OUT = 450;
+const SEGMENTS = 18;
 
 export const introBootScript = `(function(){try{if(/^#beat=/.test(location.hash))return;document.documentElement.classList.add('pc-intro-on');}catch(e){}})();`;
 
@@ -59,12 +60,17 @@ export function PcIntro() {
                             <div className="pc-display">
                                 <div className="pc-boot">
                                     <img src="/images/jsf/logo.png" alt="" className="pc-boot-logo" />
-                                    <p className="pc-boot-line">
-                                        <span>&gt; avvio jacopo_sei_fuori</span>
-                                        <i />
-                                    </p>
-                                    <div className="pc-boot-bar">
-                                        <b />
+                                    <div className="pc-loader">
+                                        <div className="pc-loader-top">
+                                            <span>Caricamento</span>
+                                            <span className="pc-pct" />
+                                        </div>
+                                        <div className="pc-track">
+                                            {Array.from({ length: SEGMENTS }, (_, i) => (
+                                                <i key={i} style={{ animationDelay: `${2 + (i * 1.05) / SEGMENTS}s` }} />
+                                            ))}
+                                            <b />
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="pc-flash" />
