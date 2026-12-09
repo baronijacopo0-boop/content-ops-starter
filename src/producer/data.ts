@@ -12,9 +12,9 @@ export const producer = {
     tagline: 'Beat trap, hip hop, boom bap e philly. Premi play e sei fuori.',
     city: 'Italia', // TODO: la tua città
     contacts: {
-        email: 'TODO-email@esempio.com', // TODO
+        email: 'baronijacopo0@gmail.com',
         instagram: 'jacoposeifuori',
-        whatsapp: '390000000000', // TODO: numero con prefisso, senza + e spazi
+        whatsapp: '393318209286',
         youtube: 'https://www.youtube.com/@jacoposeifuori',
         spotify: '', // TODO: link profilo (opzionale)
         // Playlist dei brani usciti prodotti da JSF (mostrata in "Chi sono")
