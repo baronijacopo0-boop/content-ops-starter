@@ -24,7 +24,6 @@ const navLinks = [
     { href: '#beat', label: 'Beat' },
     { href: '#licenze', label: 'Licenze' },
     { href: '#servizi', label: 'Servizi' },
-    { href: '#prenota', label: 'Prenota' },
     { href: '#chi-sono', label: 'Chi sono' },
     { href: '#contatti', label: 'Contatti' }
 ];
@@ -211,7 +210,7 @@ export function Services() {
                         <h3 className="mt-4 font-display text-2xl font-bold uppercase text-cream">{s.title}</h3>
                         <p className="mt-3 text-cream/60">{s.text}</p>
                         <a
-                            href={s.title === 'Mix & Master' ? '#prenota' : '#contatti'}
+                            href="#contatti"
                             className="mt-6 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-cream/70 group-hover:text-neon"
                         >
                             Richiedi <ExitArrow className="h-4 w-4" />
@@ -379,7 +378,7 @@ function Socials() {
     );
 }
 
-const requestTypes = ['Licenza beat', 'Beat su misura', 'Session di rec', 'Mix & Master', 'Collab', 'Altro'];
+const requestTypes = ['Licenza beat', 'Beat su misura', 'Mix & Master', 'Collab', 'Altro'];
 
 export function Contact() {
     const [form, setForm] = useState({ name: '', artist: '', type: requestTypes[0], message: '' });
