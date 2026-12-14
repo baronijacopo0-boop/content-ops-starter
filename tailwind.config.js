@@ -21,9 +21,9 @@ module.exports = {
                 neutral: themeStyle.neutral,
                 neutralAlt: themeStyle.neutralAlt,
                 primary: themeStyle.primary,
-                ink: '#000000',
+                ink: '#050a16',
                 cream: '#fbf5e0',
-                neon: '#8ef926'
+                neon: '#4c8dff'
             },
             fontFamily: {
                 sans: ['Inter', 'sans-serif'],

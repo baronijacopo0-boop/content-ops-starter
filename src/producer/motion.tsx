@@ -148,7 +148,7 @@ export function useBass<T extends HTMLElement>() {
 }
 
 // Barra di avanzamento "miccia che brucia": la parte ascoltata resta come brace,
-// sulla punta c'è un fuoco verde vero (particelle) che si alza di più sui bassi.
+// sulla punta c'è un fuoco blu vero (particelle) che si alza di più sui bassi.
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; spark: boolean };
 
 export function FireProgress({ progress, onSeek, className = '' }: { progress: number; onSeek?: (fraction: number) => void; className?: string }) {
@@ -211,8 +211,8 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
             // parte già bruciata: brace che pulsa, più calda vicino alla punta
             if (headX > pad) {
                 const trail = ctx.createLinearGradient(pad, 0, headX, 0);
-                trail.addColorStop(0, 'rgba(142,249,38,0.02)');
-                trail.addColorStop(1, 'rgba(142,249,38,0.35)');
+                trail.addColorStop(0, 'rgba(76,141,255,0.02)');
+                trail.addColorStop(1, 'rgba(76,141,255,0.35)');
                 ctx.fillStyle = trail;
                 ctx.fillRect(pad, line - 5, headX - pad, 10);
                 if (t % 4 === 0) for (let i = 0; i < 12; i++) embers[(Math.random() * embers.length) | 0] = Math.random();
@@ -221,7 +221,7 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
                     const k = embers[((x / step) % embers.length) | 0];
                     const heat = Math.pow((x - pad) / Math.max(1, headX - pad), 3);
                     const a = 0.3 + heat * 0.6 + k * 0.3;
-                    ctx.fillStyle = `rgba(${(60 + heat * 82) | 0},${(110 + heat * 139) | 0},${(20 + heat * 18) | 0},${a})`;
+                    ctx.fillStyle = `rgba(${(20 + heat * 56) | 0},${(50 + heat * 91) | 0},${(120 + heat * 135) | 0},${a})`;
                     ctx.fillRect(x, line - 1.5, step - 0.5, 3);
                 }
             }
@@ -270,15 +270,15 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
                     continue;
                 }
                 if (q.spark) {
-                    ctx.fillStyle = `rgba(228,255,194,${1 - k})`;
+                    ctx.fillStyle = `rgba(214,229,255,${1 - k})`;
                     ctx.fillRect(q.x, q.y, q.size, q.size);
                 } else {
-                    // dal bianco-verde caldo al verde neon, poi sfuma nel nero
+                    // dal bianco-azzurro caldo al blu elettrico, poi sfuma nel nero
                     const r = q.size * (1 - k * 0.75);
                     const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 2);
                     const hot = 1 - k;
-                    g.addColorStop(0, `rgba(${(142 + hot * hot * 90) | 0},${249},${(38 + hot * hot * 150) | 0},${0.32 * hot + 0.04})`);
-                    g.addColorStop(1, 'rgba(142,249,38,0)');
+                    g.addColorStop(0, `rgba(${(76 + hot * hot * 150) | 0},${(141 + hot * hot * 95) | 0},255,${0.32 * hot + 0.04})`);
+                    g.addColorStop(1, 'rgba(76,141,255,0)');
                     ctx.fillStyle = g;
                     ctx.beginPath();
                     ctx.arc(q.x, q.y, r * 2, 0, Math.PI * 2);
@@ -289,9 +289,9 @@ export function FireProgress({ progress, onSeek, className = '' }: { progress: n
 
             // punta incandescente
             const glow = ctx.createRadialGradient(headX, line, 0, headX, line, 10 + bass * 10);
-            glow.addColorStop(0, 'rgba(240,255,220,0.9)');
-            glow.addColorStop(0.3, 'rgba(142,249,38,0.45)');
-            glow.addColorStop(1, 'rgba(142,249,38,0)');
+            glow.addColorStop(0, 'rgba(220,233,255,0.9)');
+            glow.addColorStop(0.3, 'rgba(76,141,255,0.45)');
+            glow.addColorStop(1, 'rgba(76,141,255,0)');
             ctx.fillStyle = glow;
             ctx.beginPath();
             ctx.arc(headX, line, 10 + bass * 10, 0, Math.PI * 2);

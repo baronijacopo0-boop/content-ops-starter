@@ -20,7 +20,7 @@ export default function Home() {
                 <title>{`${producer.name} | Beat Trap, Hip Hop, Boom Bap & Philly`}</title>
                 <meta name="description" content={description} />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <meta name="theme-color" content="#000000" />
+                <meta name="theme-color" content="#050a16" />
                 <meta property="og:title" content={`${producer.name} | Beat Trap, Hip Hop, Boom Bap & Philly`} />
                 <meta property="og:description" content={description} />
                 <meta property="og:image" content="/images/jsf/icon-512.png" />

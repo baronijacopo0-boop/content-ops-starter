@@ -204,7 +204,7 @@ export function Services() {
                     <div
                         key={s.title}
                         style={{ transitionDelay: `${i * 90}ms` }}
-                        className="reveal reveal--up-far group bg-ink p-8 transition-colors hover:bg-[#0d1408]"
+                        className="reveal reveal--up-far group bg-ink p-8 transition-colors hover:bg-[#0d1a3a]"
                     >
                         <span className="font-display text-sm text-neon">0{i + 1}</span>
                         <h3 className="mt-4 font-display text-2xl font-bold uppercase text-cream">{s.title}</h3>
@@ -310,7 +310,7 @@ function Released() {
                     height="452"
                     loading="lazy"
                     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    className="block w-full bg-[#121212]"
+                    className="block w-full bg-[#0e1830]"
                 />
             </div>
         </div>
@@ -323,7 +323,7 @@ export function About() {
             <div className="grid items-center gap-12 md:grid-cols-2">
                 <div className="reveal reveal--left about-frame relative mx-auto aspect-square w-full max-w-md">
                     <div className="absolute inset-0 border border-neon/40" />
-                    <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(142,249,38,0.18),transparent_65%)]">
+                    <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(76,141,255,0.18),transparent_65%)]">
                         <img src="/images/jsf/monogram.png" alt="" className="parallax w-2/3" data-parallax="0.12" />
                     </div>
                     <span className="absolute -bottom-3 -right-3 bg-neon px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
@@ -413,7 +413,7 @@ export function Contact() {
                         )}
                     </div>
                 </div>
-                <form onSubmit={submit} className="reveal reveal--right flex flex-col gap-4 border border-cream/10 bg-[#070707] p-6 sm:p-8">
+                <form onSubmit={submit} className="reveal reveal--right flex flex-col gap-4 border border-cream/10 bg-[#070e20] p-6 sm:p-8">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <label className="field">
                             <span>Nome</span>
