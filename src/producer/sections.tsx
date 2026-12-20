@@ -15,7 +15,6 @@ import {
     PrevIcon,
     SpotifyIcon,
     VolumeIcon,
-    Waveform,
     WhatsappIcon,
     YoutubeIcon
 } from './ui';

@@ -1,4 +1,5 @@
-import { useId, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, type PointerEvent } from 'react';
+import { usePlayer } from './player';
 
 type IconProps = { className?: string };
 
@@ -87,7 +88,9 @@ export const SpotifyIcon = ({ className = 'w-5 h-5' }: IconProps) => (
     </svg>
 );
 
-// Waveform a barre: le barre già ascoltate diventano verdi, click per spostarsi.
+// Waveform a barre su canvas. Le barre già ascoltate sono blu, con riflesso sotto;
+// mentre il beat suona reagiscono all'audio vero (onda che parte dalla testina sui bassi
+// + brillio sulle frequenze), la testina scorre fluida e il passaggio del mouse mostra dove salti.
 export function Waveform({
     peaks,
     progress,
@@ -103,39 +106,195 @@ export function Waveform({
     bars?: number;
     active?: boolean;
 }) {
-    const clipId = useId().replace(/:/g, '');
-    const step = peaks.length / bars;
-    const values = Array.from({ length: bars }, (_, i) => {
-        const slice = peaks.slice(Math.floor(i * step), Math.floor((i + 1) * step) || Math.floor(i * step) + 1);
-        return Math.max(0.08, Math.max(...slice));
-    });
-    const w = 100 / bars;
-    const handle = (e: MouseEvent<SVGSVGElement>) => {
-        if (!onSeek) return;
+    const { playing, getSpectrum } = usePlayer();
+    const live = active && playing;
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const st = useRef({ prog: progress, target: progress, hover: -1, levels: [] as number[], base: [] as number[], w: 0, h: 0, dpr: 1, active, live, t: 0 });
+    const kick = useRef<() => void>(() => {});
+
+    const base = useMemo(() => {
+        const step = peaks.length / bars;
+        return Array.from({ length: bars }, (_, i) => {
+            const slice = peaks.slice(Math.floor(i * step), Math.floor((i + 1) * step) || Math.floor(i * step) + 1);
+            return Math.max(0.08, Math.max(...slice));
+        });
+    }, [peaks, bars]);
+
+    useEffect(() => {
+        const s = st.current;
+        s.base = base;
+        s.levels = base.slice();
+        kick.current();
+    }, [base]);
+
+    useEffect(() => {
+        const s = st.current;
+        s.target = progress;
+        // salto (seek o cambio beat): niente inseguimento lento
+        if (Math.abs(progress - s.prog) > 0.04 || !live) s.prog = progress;
+        s.active = active;
+        s.live = live;
+        kick.current();
+    }, [progress, active, live]);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const s = st.current;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let raf = 0;
+        let last = performance.now();
+        let bass = 0;
+
+        const resize = () => {
+            // clientWidth ignora i transform delle scene (scale), il rect no
+            s.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            s.w = canvas.clientWidth;
+            s.h = canvas.clientHeight;
+            canvas.width = Math.max(1, Math.round(s.w * s.dpr));
+            canvas.height = Math.max(1, Math.round(s.h * s.dpr));
+            draw();
+        };
+
+        const draw = () => {
+            const { w, h, dpr, levels, prog, hover } = s;
+            if (!w || !h) return;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            const n = levels.length;
+            const slot = w / n;
+            const bw = Math.max(1, slot * 0.62);
+            const mid = h * 0.62; // linea di base: sopra l'onda, sotto il riflesso
+            const up = mid - 1;
+            const down = h - mid - 1;
+            const px = prog * w;
+            const grad = ctx.createLinearGradient(0, 0, 0, mid);
+            grad.addColorStop(0, '#a9c8ff');
+            grad.addColorStop(0.55, '#4c8dff');
+            grad.addColorStop(1, '#2a5fd1');
+            const idle = s.active ? 'rgba(251,245,224,0.26)' : 'rgba(251,245,224,0.16)';
+            const hoverFill = 'rgba(169,200,255,0.45)';
+
+            for (let i = 0; i < n; i++) {
+                const v = Math.min(1, levels[i]);
+                const x = i * slot + (slot - bw) / 2;
+                const cx = x + bw / 2;
+                const played = s.active && cx <= px;
+                const hovered = hover >= 0 && cx <= hover * w && !played;
+                const top = Math.max(1.5, v * up);
+                const bot = Math.max(1, v * down * 0.7);
+                ctx.fillStyle = played ? grad : hovered ? hoverFill : idle;
+                ctx.beginPath();
+                ctx.roundRect(x, mid - top, bw, top, Math.min(bw / 2, 3));
+                ctx.fill();
+                // riflesso
+                ctx.globalAlpha = played ? 0.32 : 0.45;
+                ctx.fillStyle = played ? '#4c8dff' : hovered ? hoverFill : idle;
+                ctx.beginPath();
+                ctx.roundRect(x, mid + 1.5, bw, bot, Math.min(bw / 2, 3));
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // testina luminosa
+            if (s.active && prog > 0) {
+                const glow = 6 + bass * 18;
+                ctx.save();
+                ctx.shadowColor = 'rgba(76,141,255,0.95)';
+                ctx.shadowBlur = glow;
+                ctx.fillStyle = '#e6efff';
+                ctx.fillRect(px - 1, 0, 2, h);
+                ctx.beginPath();
+                ctx.arc(px, mid, 2.5 + bass * 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        };
+
+        const tick = (now: number) => {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            const n = s.base.length;
+            let moving = false;
+            const data = s.live ? getSpectrum() : null;
+            if (data && !still) {
+                const b = (data[0] + data[1] + data[2] + data[3]) / (4 * 255);
+                bass += (b * b - bass) * 0.35;
+            } else bass *= 0.85;
+            if (bass > 0.002) moving = true;
+            // la testina scorre fluida fra un aggiornamento e l'altro
+            if (s.live) {
+                s.prog += (s.target - s.prog) * Math.min(1, dt * 6);
+                moving = true;
+            } else if (Math.abs(s.target - s.prog) > 0.0005) {
+                s.prog = s.target;
+            }
+            s.t += dt;
+            for (let i = 0; i < n; i++) {
+                const x = (i + 0.5) / n;
+                let target = s.base[i];
+                if (data && !still) {
+                    const d = (x - s.prog) / 0.07;
+                    const near = Math.exp(-d * d);
+                    const bin = data[2 + Math.floor((i * 37) % (data.length - 6))] / 255;
+                    const ripple = 0.5 + 0.5 * Math.sin(s.t * 9 - Math.abs(x - s.prog) * 60);
+                    target = s.base[i] * (1 + bass * near * 1.1 + bin * 0.22 * (0.6 + 0.4 * ripple));
+                }
+                const cur = s.levels[i] ?? target;
+                const k = target > cur ? 0.45 : 0.14; // sale veloce, scende morbido
+                const next = cur + (target - cur) * k;
+                if (Math.abs(next - s.base[i]) > 0.002) moving = true;
+                s.levels[i] = next;
+            }
+            draw();
+            raf = moving ? requestAnimationFrame(tick) : 0;
+        };
+
+        kick.current = () => {
+            if (!raf) {
+                last = performance.now();
+                raf = requestAnimationFrame(tick);
+            }
+        };
+
+        const ro = new ResizeObserver(resize);
+        ro.observe(canvas);
+        resize();
+        kick.current();
+        return () => {
+            ro.disconnect();
+            cancelAnimationFrame(raf);
+            kick.current = () => {};
+        };
+    }, [getSpectrum]);
+
+    const fraction = (e: PointerEvent<HTMLCanvasElement>) => {
         const r = e.currentTarget.getBoundingClientRect();
-        onSeek((e.clientX - r.left) / r.width);
+        return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     };
-    const shapes = values.map((v, i) => <rect key={i} x={i * w + w * 0.18} width={w * 0.64} y={50 - v * 48} height={v * 96} rx={w * 0.3} />);
+
     return (
-        <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className={`${className} w-full ${onSeek ? 'cursor-pointer' : ''}`}
-            onClick={handle}
+        <canvas
+            ref={canvasRef}
+            className={`${className} block w-full touch-manipulation ${onSeek ? 'cursor-pointer' : ''}`}
+            onClick={(e) => onSeek?.(fraction(e as unknown as PointerEvent<HTMLCanvasElement>))}
+            onPointerMove={(e) => {
+                if (!onSeek || e.pointerType !== 'mouse') return;
+                st.current.hover = fraction(e);
+                kick.current();
+            }}
+            onPointerLeave={() => {
+                st.current.hover = -1;
+                kick.current();
+            }}
             role={onSeek ? 'slider' : 'img'}
             aria-label="Waveform"
+            aria-valuemin={0}
+            aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
-        >
-            <defs>
-                <clipPath id={clipId}>
-                    <rect x="0" y="0" width={progress * 100} height="100" />
-                </clipPath>
-            </defs>
-            <g className={active ? 'fill-cream/25' : 'fill-cream/15'}>{shapes}</g>
-            <g className="fill-neon" clipPath={`url(#${clipId})`}>
-                {shapes}
-            </g>
-        </svg>
+        />
     );
 }
 
