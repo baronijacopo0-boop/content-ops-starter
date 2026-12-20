@@ -83,7 +83,7 @@ export function Hero() {
             <div className="hero-glow" aria-hidden="true" />
             <div className="hero-spot" aria-hidden="true" />
             <HeroVisualizer />
-            <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.1fr_1fr]">
+            <div className="relative mx-auto grid w-full max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-16">
                 <div className="hero-content order-2 md:order-1">
                     <p className="intro eyebrow mb-6" style={{ animationDelay: '0.1s' }}>
                         <ExitArrow className="h-4 w-4 text-neon" /> Producer · {producer.city}
@@ -98,10 +98,10 @@ export function Hero() {
                             Sei fuori.
                         </span>
                     </h1>
-                    <p className="intro mt-6 max-w-md text-lg text-cream/70" style={{ animationDelay: '0.35s' }}>
+                    <p className="intro mt-5 max-w-md text-base text-cream/75 sm:mt-6 sm:text-lg" style={{ animationDelay: '0.35s' }}>
                         Beat trap, hip hop, boom bap e philly pronti da registrare, licenze chiare e beat su misura per il tuo prossimo pezzo.
                     </p>
-                    <div className="intro mt-10 flex flex-wrap gap-4" style={{ animationDelay: '0.5s' }}>
+                    <div className="intro mt-7 flex flex-wrap gap-3 sm:mt-10 sm:gap-4" style={{ animationDelay: '0.5s' }}>
                         <button onClick={() => toggle(featured)} className="btn-neon">
                             {isOn ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
                             {isOn ? 'Pausa' : `Ascolta “${featured.title}”`}
@@ -110,7 +110,7 @@ export function Hero() {
                             Tutti i beat
                         </a>
                     </div>
-                    <dl className="intro mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-cream/10 pt-6" style={{ animationDelay: '0.65s' }}>
+                    <dl className="intro mt-10 grid sm:mt-14 max-w-md grid-cols-3 gap-6 border-t border-cream/10 pt-6" style={{ animationDelay: '0.65s' }}>
                         <div>
                             <dt className="stat-label">Beat</dt>
                             <dd className="stat-value">{beats.length}</dd>
@@ -128,7 +128,7 @@ export function Hero() {
                     </dl>
                 </div>
                 <div className="hero-logo intro-logo order-1 flex justify-center md:order-2">
-                    <div className="logo-float w-56 sm:w-72 md:w-full md:max-w-sm">
+                    <div className="logo-float w-28 sm:w-44 md:w-full md:max-w-xs">
                         <img src="/images/jsf/logo.png" alt={`Logo ${producer.name}`} className="logo-beat w-full" />
                     </div>
                 </div>
@@ -491,14 +491,14 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
             {/* miccia che brucia su mobile, appoggiata sul bordo superiore */}
             <FireProgress progress={time / d} onSeek={seek} className="fire--mobile" />
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
-                <div className="flex items-center gap-1">
-                    <button onClick={prev} className="p-2 text-cream/70 hover:text-cream" aria-label="Precedente">
+                <div className="flex items-center gap-0.5 sm:gap-1">
+                    <button onClick={prev} className="p-1.5 text-cream/70 hover:text-cream sm:p-2" aria-label="Precedente">
                         <PrevIcon className="h-4 w-4" />
                     </button>
-                    <button onClick={() => toggle()} className="play-btn !h-11 !w-11" aria-label={playing ? 'Pausa' : 'Play'}>
+                    <button onClick={() => toggle()} className="play-btn !h-10 !w-10 sm:!h-11 sm:!w-11" aria-label={playing ? 'Pausa' : 'Play'}>
                         {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="ml-0.5 h-4 w-4" />}
                     </button>
-                    <button onClick={next} className="p-2 text-cream/70 hover:text-cream" aria-label="Successivo">
+                    <button onClick={next} className="p-1.5 text-cream/70 hover:text-cream sm:p-2" aria-label="Successivo">
                         <NextIcon className="h-4 w-4" />
                     </button>
                 </div>
@@ -529,7 +529,7 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                         aria-label="Volume"
                     />
                 </label>
-                <button onClick={() => onBuy(current)} className="btn-buy ml-auto sm:ml-0">
+                <button onClick={() => onBuy(current)} className="btn-buy ml-auto !px-2.5 !py-1.5 sm:ml-0 sm:!px-3 sm:!py-2" aria-label={`Acquista ${current.title}`}>
                     <CartIcon />
                     <span>{formatPrice(current.priceFrom)}</span>
                 </button>
@@ -572,48 +572,58 @@ export function LicenseModal({ beat, initial, onClose }: { beat: Beat | null; in
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="license-title"
-                className="modal-in relative max-h-[92svh] w-full max-w-2xl overflow-y-auto border border-cream/15 bg-ink p-6 sm:p-8"
+                className="modal-in relative flex max-h-[88svh] w-full max-w-2xl flex-col border border-cream/15 bg-ink sm:max-h-[92svh]"
                 onClick={(e) => e.stopPropagation()}
             >
-                <button onClick={onClose} className="absolute right-4 top-4 p-2 text-cream/60 hover:text-cream" aria-label="Chiudi">
-                    <CloseIcon />
-                </button>
-                <p className="eyebrow mb-2">Acquista licenza</p>
-                <h2 id="license-title" className="font-display text-3xl font-bold uppercase text-cream">
-                    {beat.title}
-                </h2>
-                <p className="text-sm uppercase tracking-wider text-cream/50">
-                    {beat.bpm} BPM · {beat.key} · {beat.tags.join(' / ')}
-                </p>
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    {licenses.map((l) => (
-                        <button key={l.id} onClick={() => setLicenseId(l.id)} className={`license-opt ${l.id === licenseId ? 'license-opt--on' : ''}`}>
-                            <span className="flex items-baseline justify-between gap-2">
-                                <span className="font-display font-bold uppercase text-cream">{l.name}</span>
-                                <span className="font-display font-bold text-neon">{formatPrice(l.price)}</span>
-                            </span>
-                            <span className="mt-1 block text-left text-xs text-cream/50">{l.files}</span>
-                        </button>
-                    ))}
+                <div className="overflow-y-auto overscroll-contain p-5 sm:p-8">
+                    <button onClick={onClose} className="absolute right-3 top-3 p-2 text-cream/60 hover:text-cream" aria-label="Chiudi">
+                        <CloseIcon />
+                    </button>
+                    <p className="eyebrow mb-1 sm:mb-2">Acquista licenza</p>
+                    <h2 id="license-title" className="pr-10 font-display text-2xl font-bold uppercase text-cream sm:text-3xl">
+                        {beat.title}
+                    </h2>
+                    <p className="text-xs uppercase tracking-wider text-cream/55 sm:text-sm">
+                        {beat.bpm} BPM · {beat.key} · {beat.tags.join(' / ')}
+                    </p>
+                    <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3" role="radiogroup" aria-label="Licenza">
+                        {licenses.map((l) => (
+                            <button
+                                key={l.id}
+                                onClick={() => setLicenseId(l.id)}
+                                role="radio"
+                                aria-checked={l.id === licenseId}
+                                className={`license-opt ${l.id === licenseId ? 'license-opt--on' : ''}`}
+                            >
+                                <span className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                                    <span className="font-display text-sm font-bold uppercase text-cream sm:text-base">{l.name}</span>
+                                    <span className="font-display font-bold text-neon">{formatPrice(l.price)}</span>
+                                </span>
+                                <span className="mt-1 block text-left text-[11px] leading-snug text-cream/55 sm:text-xs">{l.files}</span>
+                            </button>
+                        ))}
+                    </div>
+                    <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-cream/75 sm:mt-5 sm:text-sm">
+                        {license.perks.map((p) => (
+                            <li key={p}>
+                                <span className="text-neon">▸</span> {p}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
-                <ul className="mt-5 grid gap-1.5 text-sm text-cream/70 sm:grid-cols-2">
-                    {license.perks.map((p) => (
-                        <li key={p}>
-                            <span className="text-neon">▸</span> {p}
-                        </li>
-                    ))}
-                </ul>
-                <div className="mt-8 border-t border-cream/10 pt-6">
-                    <p className="mb-4 text-sm text-cream/60">Scrivimi dove preferisci: il messaggio è già pronto.</p>
-                    <div className="flex flex-wrap gap-3">
-                        <a href={links.whatsapp} target="_blank" rel="noreferrer" className="btn-neon">
-                            <WhatsappIcon className="h-4 w-4" /> WhatsApp
+                <div className="border-t border-cream/10 bg-ink px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-8 sm:pb-6 sm:pt-5">
+                    <p className="mb-2.5 text-xs text-cream/65 sm:mb-4 sm:text-sm">
+                        <span className="font-bold text-cream">{license.name} · {formatPrice(license.price)}</span> — scrivimi dove preferisci, il messaggio è già pronto.
+                    </p>
+                    <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+                        <a href={links.whatsapp} target="_blank" rel="noreferrer" className="btn-neon justify-center !px-2 sm:!px-6">
+                            <WhatsappIcon className="h-4 w-4" /> <span className="max-sm:text-[11px]">WhatsApp</span>
                         </a>
-                        <button onClick={copyAndOpenIg} className="btn-ghost" title="Copia il messaggio e apre i DM">
-                            <InstagramIcon className="h-4 w-4" /> DM Instagram
+                        <button onClick={copyAndOpenIg} className="btn-ghost justify-center !px-2 sm:!px-6" title="Copia il messaggio e apre i DM">
+                            <InstagramIcon className="h-4 w-4" /> <span className="max-sm:text-[11px]">Instagram</span>
                         </button>
-                        <a href={links.email} className="btn-ghost">
-                            <MailIcon className="h-4 w-4" /> Email
+                        <a href={links.email} className="btn-ghost justify-center !px-2 sm:!px-6">
+                            <MailIcon className="h-4 w-4" /> <span className="max-sm:text-[11px]">Email</span>
                         </a>
                     </div>
                 </div>

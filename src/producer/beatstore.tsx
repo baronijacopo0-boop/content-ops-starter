@@ -63,6 +63,12 @@ const DiceIcon = ({ className = 'h-4 w-4' }: { className?: string }) => (
         <circle cx="8" cy="16" r="1.3" fill="currentColor" />
     </svg>
 );
+const SearchIcon = () => (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-cream/45" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+    </svg>
+);
 const ShareIcon = ({ className = 'h-4 w-4' }: { className?: string }) => (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="M10 14l11-11M21 3h-6M21 3v6M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" strokeLinecap="round" strokeLinejoin="round" />
@@ -219,38 +225,41 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
             </div>
 
             {/* Filtri secondari */}
-            <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 flex-wrap gap-2">
+            <div className="mb-10 flex flex-col gap-3 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-4">
+                <div className="flex gap-2 lg:shrink-0">
+                    <label className="search-box min-w-0 flex-1 lg:w-56 lg:flex-none">
+                        <SearchIcon />
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Cerca titolo, BPM, key, mood…"
+                            className="min-w-0 flex-1 bg-transparent text-base text-cream placeholder-cream/35 outline-none sm:text-sm"
+                            aria-label="Cerca beat"
+                        />
+                    </label>
+                    <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="input !px-2 sm:!px-4" aria-label="Ordina">
+                        <option value="default">Recenti</option>
+                        <option value="bpm-asc">BPM ↑</option>
+                        <option value="bpm-desc">BPM ↓</option>
+                    </select>
+                    <button onClick={surprise} className="btn-ghost shrink-0 !px-3 !py-2.5 text-xs sm:!px-4" title="Fai partire un beat a caso" aria-label="Sorprendimi: beat a caso">
+                        <DiceIcon /> <span className="hidden sm:inline">Sorprendimi</span>
+                    </button>
+                </div>
+                <div className="chip-row -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                     {tempos.map((t) => (
-                        <button key={t.id} onClick={() => setTempo(t.id)} className={`chip ${tempo === t.id ? 'chip--on' : ''}`} aria-pressed={tempo === t.id}>
+                        <button key={t.id} onClick={() => setTempo(t.id)} className={`chip shrink-0 whitespace-nowrap ${tempo === t.id ? 'chip--on' : ''}`} aria-pressed={tempo === t.id}>
                             {t.label}
                         </button>
                     ))}
                     <button
                         onClick={() => setOnlyFavs(!onlyFavs)}
-                        className={`chip inline-flex items-center gap-2 ${onlyFavs ? 'chip--on' : ''}`}
+                        className={`chip inline-flex shrink-0 items-center gap-2 whitespace-nowrap ${onlyFavs ? 'chip--on' : ''}`}
                         aria-pressed={onlyFavs}
                     >
                         <HeartIcon filled={onlyFavs || favs.length > 0} className="h-3.5 w-3.5" /> Preferiti {favs.length > 0 && `(${favs.length})`}
                     </button>
-                </div>
-                <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
-                    <button onClick={surprise} className="btn-ghost !px-4 !py-2.5 text-xs" title="Fai partire un beat a caso">
-                        <DiceIcon /> Sorprendimi
-                    </button>
-                    <input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Cerca titolo, BPM, key…"
-                        className="input min-w-0 flex-1 lg:w-44 lg:flex-none"
-                        aria-label="Cerca beat"
-                    />
-                    <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="input" aria-label="Ordina">
-                        <option value="default">Più recenti</option>
-                        <option value="bpm-asc">BPM ↑</option>
-                        <option value="bpm-desc">BPM ↓</option>
-                    </select>
                 </div>
             </div>
 
@@ -340,7 +349,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                                     stop(e);
                                                     toggleFav(b.slug);
                                                 }}
-                                                className={`fav-btn ${isFav ? 'fav-btn--on' : ''}`}
+                                                className={`fav-btn max-sm:!w-8 ${isFav ? 'fav-btn--on' : ''}`}
                                                 aria-pressed={isFav}
                                                 aria-label={isFav ? `Togli ${b.title} dai preferiti` : `Aggiungi ${b.title} ai preferiti`}
                                             >
@@ -351,15 +360,29 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                                     stop(e);
                                                     onBuy(b);
                                                 }}
-                                                className="btn-buy"
-                                                aria-label={`Acquista ${b.title}`}
+                                                className="btn-buy !gap-1 !px-2.5 sm:!gap-2 sm:!px-3"
+                                                aria-label={`Acquista ${b.title}, da ${formatPrice(b.priceFrom)}`}
                                             >
-                                                <CartIcon />
-                                                <span className="hidden sm:inline">{formatPrice(b.priceFrom)}</span>
+                                                <CartIcon className="hidden h-4 w-4 sm:block" />
+                                                <span className="text-[13px] sm:text-sm">
+                                                    <span className="mr-1 text-[10px] font-normal uppercase tracking-wider text-neon/70 sm:hidden">da</span>
+                                                    {formatPrice(b.priceFrom)}
+                                                </span>
                                             </button>
                                             <span className="hidden text-cream/40 sm:block">
                                                 <ChevronIcon open={isOpen} />
                                             </span>
+                                        </div>
+                                        {/* onda compatta su telefono e tablet (su desktop è dentro la riga) */}
+                                        <div className="-mt-1 px-3 pb-3 md:hidden" onClick={stop}>
+                                            <Waveform
+                                                peaks={b.peaks}
+                                                progress={progress}
+                                                onSeek={isCurrent ? seek : () => toggle(b)}
+                                                className="h-7"
+                                                bars={56}
+                                                active={isCurrent}
+                                            />
                                         </div>
 
                                         {/* Dettagli del beat */}
