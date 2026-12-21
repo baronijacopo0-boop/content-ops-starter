@@ -7,6 +7,8 @@ export type HomeSettings = {
     aboutTitle: string;
     aboutText: string;
     movement: string;
+    heroImage: string; // foto di sfondo della hero (caricata dal pannello)
+    aboutImage: string; // tua foto in "Chi sono"
 };
 export const homeDefaults: HomeSettings = {
     heroKicker: 'Producer · Cantù',
@@ -14,5 +16,7 @@ export const homeDefaults: HomeSettings = {
     philosophy: 'Senza sacrificio non c’è vittoria',
     aboutTitle: '',
     aboutText: '',
-    movement: 'SEIFUORIMVMNT'
+    movement: 'SEIFUORIMVMNT',
+    heroImage: '',
+    aboutImage: ''
 };

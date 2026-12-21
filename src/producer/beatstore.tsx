@@ -4,7 +4,9 @@ import { useCatalog } from './catalog';
 import { useBass } from './motion';
 import { usePlayer } from './player';
 import { SectionTitle } from './sections';
-import { CartIcon, EqBars, PauseIcon, PlayIcon, Waveform } from './ui';
+import { BeatCover, CartIcon, EqBars, PauseIcon, PlayIcon, Waveform } from './ui';
+import Link from 'next/link';
+import { beatPath, byNewest, byPlays, newSlugs, similarBeats, uniq } from './beat-utils';
 
 const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const genreInfo: Record<string, string> = {
@@ -94,6 +96,39 @@ function BassGlow() {
     return <span ref={ref} className="beat-glow" aria-hidden="true" />;
 }
 
+// Beat simili dentro i dettagli: un tocco li fa partire
+export function Similar({ beat, all, tabIndex = 0 }: { beat: Beat; all: Beat[]; tabIndex?: number }) {
+    const { current, playing, toggle } = usePlayer();
+    const list = similarBeats(beat, all, 4);
+    if (!list.length) return null;
+    return (
+        <div className="mt-6">
+            <p className="stat-label">Beat simili</p>
+            <ul className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                {list.map((s) => {
+                    const on = current?.slug === s.slug && playing;
+                    return (
+                        <li key={s.slug} className="flex items-center gap-2 border border-cream/10 p-2">
+                            <button onClick={() => toggle(s)} className="relative shrink-0" aria-label={on ? `Pausa ${s.title}` : `Riproduci ${s.title}`} tabIndex={tabIndex}>
+                                <BeatCover beat={s} className="h-10 w-10 text-sm" label={false} />
+                                <span className="absolute inset-0 grid place-items-center bg-ink/40 text-cream">
+                                    {on ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="ml-0.5 h-4 w-4" />}
+                                </span>
+                            </button>
+                            <Link href={beatPath(s.slug)} className="min-w-0" tabIndex={tabIndex}>
+                                <span className="block truncate font-display text-sm font-bold uppercase text-cream hover:text-neon">{s.title}</span>
+                                <span className="block truncate text-[10px] uppercase tracking-wider text-cream/45">
+                                    {s.bpm} BPM · {s.mood || s.tags[0]}
+                                </span>
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+}
+
 export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => void }) {
     const { current, playing, toggle, play, time, duration, seek } = usePlayer();
     const { beats, licenses } = useCatalog();
@@ -102,7 +137,16 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
     const [tempo, setTempo] = useState('all');
     const [onlyFavs, setOnlyFavs] = useState(false);
     const [query, setQuery] = useState('');
-    const [sort, setSort] = useState<'default' | 'bpm-asc' | 'bpm-desc'>('default');
+    const [sort, setSort] = useState<'default' | 'new' | 'plays' | 'bpm-asc' | 'bpm-desc'>('default');
+    const [mood, setMood] = useState('');
+    const [key, setKey] = useState('');
+    const [artist, setArtist] = useState('');
+    const [more, setMore] = useState(false);
+    const moods = useMemo(() => uniq(beats.map((b) => b.mood)), [beats]);
+    const keys = useMemo(() => uniq(beats.map((b) => b.key)), [beats]);
+    const artistsList = useMemo(() => uniq(beats.flatMap((b) => b.artists ?? [])), [beats]);
+    const fresh = useMemo(() => newSlugs(beats), [beats]);
+    const hasPlays = beats.some((b) => (b.plays ?? 0) > 0);
     const [open, setOpen] = useState<string | null>(null);
     // I dettagli si creano solo quando apri un beat (pagina più leggera), poi restano per l'animazione
     const [mounted, setMounted] = useState<string[]>([]);
@@ -123,12 +167,17 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                 (tag === 'Tutti' || b.tags.includes(tag)) &&
                 t.test(b) &&
                 (!onlyFavs || favs.includes(b.slug)) &&
-                (!q || [b.title, b.key, b.mood, String(b.bpm), ...b.tags].join(' ').toLowerCase().includes(q))
+                (!mood || b.mood === mood) &&
+                (!key || b.key === key) &&
+                (!artist || (b.artists ?? []).includes(artist)) &&
+                (!q || [b.title, b.key, b.mood, String(b.bpm), ...b.tags, ...(b.artists ?? [])].join(' ').toLowerCase().includes(q))
         );
+        if (sort === 'new') return byNewest(out);
+        if (sort === 'plays') return byPlays(out);
         if (sort === 'bpm-asc') out.sort((a, b) => a.bpm - b.bpm);
         if (sort === 'bpm-desc') out.sort((a, b) => b.bpm - a.bpm);
         return out;
-    }, [beats, tag, tempo, onlyFavs, favs, query, sort]);
+    }, [beats, tag, tempo, onlyFavs, favs, query, sort, mood, key, artist]);
 
     // Con un filtro di stile attivo mostro anche i beat che lo hanno come stile secondario
     const groups =
@@ -139,8 +188,11 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
               : [];
 
     const counts = useMemo(() => Object.fromEntries(genres.map((g) => [g, beats.filter((b) => b.tags.includes(g)).length])), [beats]);
-    const filtersOn = tag !== 'Tutti' || tempo !== 'all' || onlyFavs || query !== '';
+    const filtersOn = tag !== 'Tutti' || tempo !== 'all' || onlyFavs || query !== '' || Boolean(mood || key || artist);
     const reset = () => {
+        setMood('');
+        setKey('');
+        setArtist('');
         setTag('Tutti');
         setTempo('all');
         setOnlyFavs(false);
@@ -162,7 +214,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
     };
 
     const share = async (b: Beat) => {
-        const url = `${location.origin}${location.pathname}#beat=${b.slug}`;
+        const url = `${location.origin}${beatPath(b.slug)}`;
         try {
             if (navigator.share && window.matchMedia('(pointer: coarse)').matches) await navigator.share({ title: `${b.title} – prod. JSF`, url });
             else await navigator.clipboard.writeText(url);
@@ -241,7 +293,9 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                         />
                     </label>
                     <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="input !px-2 sm:!px-4" aria-label="Ordina">
-                        <option value="default">Recenti</option>
+                        <option value="default">Catalogo</option>
+                        <option value="new">Novità</option>
+                        {hasPlays && <option value="plays">Più ascoltati</option>}
                         <option value="bpm-asc">BPM ↑</option>
                         <option value="bpm-desc">BPM ↓</option>
                     </select>
@@ -262,8 +316,52 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                     >
                         <HeartIcon filled={onlyFavs || favs.length > 0} className="h-3.5 w-3.5" /> Preferiti {favs.length > 0 && `(${favs.length})`}
                     </button>
+                    <button
+                        onClick={() => setMore(!more)}
+                        className={`chip shrink-0 whitespace-nowrap ${more || mood || key || artist ? 'chip--on' : ''}`}
+                        aria-expanded={more}
+                        aria-controls="filtri-avanzati"
+                    >
+                        Mood · Key{artistsList.length > 0 && ' · Artisti'} {[mood, key, artist].filter(Boolean).length > 0 && `(${[mood, key, artist].filter(Boolean).length})`}
+                    </button>
                 </div>
             </div>
+            {more && (
+                <div id="filtri-avanzati" className="-mt-6 mb-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                    <select value={mood} onChange={(e) => setMood(e.target.value)} className="input !py-2" aria-label="Filtra per mood">
+                        <option value="">Tutti i mood</option>
+                        {moods.map((m) => (
+                            <option key={m}>{m}</option>
+                        ))}
+                    </select>
+                    <select value={key} onChange={(e) => setKey(e.target.value)} className="input !py-2" aria-label="Filtra per tonalità">
+                        <option value="">Tutte le tonalità</option>
+                        {keys.map((k) => (
+                            <option key={k}>{k}</option>
+                        ))}
+                    </select>
+                    {artistsList.length > 0 && (
+                        <select value={artist} onChange={(e) => setArtist(e.target.value)} className="input col-span-2 !py-2" aria-label="Filtra per artista di riferimento">
+                            <option value="">Tutti gli artisti di riferimento</option>
+                            {artistsList.map((a) => (
+                                <option key={a}>{a}</option>
+                            ))}
+                        </select>
+                    )}
+                    {(mood || key || artist) && (
+                        <button
+                            onClick={() => {
+                                setMood('');
+                                setKey('');
+                                setArtist('');
+                            }}
+                            className="chip col-span-2 sm:col-span-1"
+                        >
+                            Azzera
+                        </button>
+                    )}
+                </div>
+            )}
 
             {list.length === 0 && (
                 <div className="flex flex-col items-center gap-4 border border-dashed border-cream/15 py-14 text-center text-cream/50">
@@ -307,9 +405,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                                 if (e.key === 'Enter' && e.target === e.currentTarget) toggleOpen(b.slug);
                                             }}
                                         >
-                                            <span className="hidden w-6 text-right font-display text-sm text-cream/30 sm:block">
-                                                {String(i + 1).padStart(2, '0')}
-                                            </span>
+                                            <BeatCover beat={b} className="hidden h-11 w-11 sm:block" label={false} />
                                             <button
                                                 onClick={(e) => {
                                                     stop(e);
@@ -323,6 +419,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                             <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
                                                 <div className="flex items-center gap-2">
                                                     <h3 className="truncate font-display text-lg font-bold uppercase text-cream">{b.title}</h3>
+                                                    {fresh.has(b.slug) && <span className="badge-new">Nuovo</span>}
                                                     {isCurrent && <EqBars playing={playing} />}
                                                 </div>
                                                 <p className="text-xs uppercase tracking-wider text-cream/50">
@@ -427,6 +524,17 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                                             ))}
                                                         </dl>
 
+                                                        {(b.description || (b.artists ?? []).length > 0) && (
+                                                            <div className="mt-5 flex flex-col gap-2 text-sm text-cream/70">
+                                                                {b.description && <p className="whitespace-pre-line">{b.description}</p>}
+                                                                {(b.artists ?? []).length > 0 && (
+                                                                    <p>
+                                                                        <span className="stat-label mr-2">Per chi ascolta</span>
+                                                                        {b.artists!.join(', ')}
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                        )}
                                                         <p className="mt-6 stat-label">Scegli la licenza</p>
                                                         <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
                                                             {licenses.map((l) => (
@@ -461,7 +569,11 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                                                 <HeartIcon filled={isFav} className="h-3.5 w-3.5" />{' '}
                                                                 {isFav ? 'Nei preferiti' : 'Salva nei preferiti'}
                                                             </button>
+                                                            <Link href={beatPath(b.slug)} className="chip inline-flex items-center gap-2" tabIndex={isOpen ? 0 : -1}>
+                                                                Pagina del beat →
+                                                            </Link>
                                                         </div>
+                                                        <Similar beat={b} all={beats} tabIndex={isOpen ? 0 : -1} />
                                                     </div>
                                                 )}
                                             </div>

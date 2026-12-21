@@ -87,10 +87,13 @@ export function Hero() {
     const ref = useSpotlight<HTMLElement>();
     return (
         <section ref={ref} id="top" className="hero relative flex min-h-[100svh] items-center overflow-hidden pt-16">
+            {home.heroImage && <div className="hero-photo" style={{ backgroundImage: `url(${JSON.stringify(home.heroImage)})` }} aria-hidden="true" />}
             <div className="hero-grid" aria-hidden="true" />
             <div className="hero-glow" aria-hidden="true" />
             <div className="hero-spot" aria-hidden="true" />
             <HeroVisualizer />
+            <div className="hero-vignette" aria-hidden="true" />
+            <div className="hero-grain" aria-hidden="true" />
             <div className="relative mx-auto grid w-full max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-16">
                 <div className="hero-content order-2 md:order-1">
                     <p className="intro eyebrow mb-6" style={{ animationDelay: '0.1s' }}>
@@ -424,9 +427,15 @@ export function About() {
             <div className="grid items-center gap-12 md:grid-cols-2">
                 <div className="reveal reveal--left about-frame relative mx-auto aspect-square w-full max-w-md">
                     <div className="absolute inset-0 border border-neon/40" />
-                    <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(76,141,255,0.18),transparent_65%)]">
-                        <img src="/images/jsf/monogram.png" alt="" className="parallax w-2/3" data-parallax="0.12" />
-                    </div>
+                    {home.aboutImage ? (
+                        <div className="absolute inset-3 overflow-hidden">
+                            <img src={home.aboutImage} alt={producer.name} loading="lazy" className="h-full w-full object-cover" />
+                        </div>
+                    ) : (
+                        <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(76,141,255,0.18),transparent_65%)]">
+                            <img src="/images/jsf/monogram.png" alt="" className="parallax w-2/3" data-parallax="0.12" />
+                        </div>
+                    )}
                     <span className="absolute -bottom-3 -right-3 bg-neon px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
                         {producer.tag}
                     </span>

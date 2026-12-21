@@ -27,6 +27,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             const v = (value as Record<string, unknown>)[k];
             if (typeof d === 'boolean') clean[k] = Boolean(v);
             else if (typeof d === 'string') clean[k] = String(v ?? '').slice(0, 4000);
+            // Le immagini possono puntare solo a file caricati nel sito o a indirizzi https
+            if (k.endsWith('Image') && clean[k] && !/^(\/media\/[\w./-]+|https:\/\/[^\s"'()]+)$/.test(String(clean[k]))) clean[k] = '';
         }
         if (key === 'legal') clean.updatedAt = new Date().toLocaleDateString('it-IT');
         await exec('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [key, JSON.stringify(clean)]);

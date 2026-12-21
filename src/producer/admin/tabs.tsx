@@ -560,6 +560,46 @@ export function ReleasesTab() {
     );
 }
 
+function ImageField({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (v: string) => void }) {
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    const upload = async (file?: File) => {
+        if (!file) return;
+        setBusy(true);
+        setErr('');
+        try {
+            const fd = new FormData();
+            fd.append('image', file);
+            const r = await api<{ url: string }>('/api/admin/media/', { method: 'POST', body: fd });
+            onChange(r.url);
+        } catch (e) {
+            setErr((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <Field label={label} hint={hint}>
+            <div className="flex items-center gap-3">
+                {value ? <img src={value} alt="" className="h-16 w-24 border border-cream/15 object-cover" /> : <span className="grid h-16 w-24 place-items-center border border-dashed border-cream/20 text-[10px] text-cream/40">Nessuna</span>}
+                <div className="flex flex-col gap-1.5">
+                    <label className="chip cursor-pointer !py-1.5 text-xs">
+                        {busy ? 'Carico…' : value ? 'Sostituisci' : 'Carica immagine'}
+                        <input type="file" accept=".jpg,.jpeg,.png,.webp" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} disabled={busy} />
+                    </label>
+                    {value && (
+                        <button type="button" className="text-left text-[11px] text-cream/50 hover:text-red-300" onClick={() => onChange('')}>
+                            Rimuovi
+                        </button>
+                    )}
+                </div>
+            </div>
+            {err && <p className="mt-1 text-xs text-red-300">{err}</p>}
+            <p className="mt-1 text-[11px] text-cream/40">Ricordati di premere “Salva homepage”.</p>
+        </Field>
+    );
+}
+
 export function ContentTab() {
     const { data, error } = useLoad<any>('/api/admin/settings/');
     const [home, setHome] = useState<any>(null);
@@ -600,6 +640,8 @@ export function ContentTab() {
                         save('home', home);
                     }}
                 >
+                    <ImageField label="Foto di sfondo della hero" hint="Orizzontale, almeno 1920 px: Cantù, il lago, luoghi industriali." value={home.heroImage} onChange={(v) => setHome({ ...home, heroImage: v })} />
+                    <ImageField label="Tua foto in “Chi sono”" hint="Quadrata o verticale." value={home.aboutImage} onChange={(v) => setHome({ ...home, aboutImage: v })} />
                     {homeFields.map(([k, label, long]) => (
                         <Field key={k} label={label} wide={long}>
                             {long ? (

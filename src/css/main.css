@@ -1319,3 +1319,88 @@ html.pc-intro-on .pc-intro--out {
 @keyframes pc-fade-out {
     to { opacity: 0; visibility: hidden; }
 }
+
+@layer components {
+/* ---- Fase 2: copertine, sezioni in evidenza, pagina beat, hero cinematografica ---- */
+.jsf .beat-cover {
+    @apply relative block shrink-0 overflow-hidden bg-[#0a1430];
+}
+.jsf .beat-cover--gen {
+    @apply text-neon;
+    background:
+        radial-gradient(circle at 80% 15%, rgba(76, 141, 255, 0.35), transparent 55%),
+        linear-gradient(160deg, #0d1a3d 0%, #050a16 80%);
+}
+.jsf .pick-card {
+    @apply relative flex flex-col overflow-hidden border border-cream/10 bg-[#081127] transition duration-300;
+}
+.jsf .pick-card:hover {
+    @apply -translate-y-1 border-neon/50;
+    box-shadow: 0 18px 40px -20px rgba(76, 141, 255, 0.55);
+}
+.jsf .pick-card--on {
+    @apply border-neon;
+}
+.jsf .pick-play {
+    @apply absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-neon text-ink shadow-lg transition duration-300;
+}
+.jsf .pick-card:hover .pick-play,
+.jsf .pick-card--on .pick-play {
+    @apply scale-110;
+}
+.jsf .badge-new {
+    @apply bg-neon px-1.5 py-0.5 font-display text-[9px] font-bold uppercase tracking-widest text-ink;
+}
+.jsf .tab-btn {
+    @apply whitespace-nowrap border-b-2 border-transparent px-1 pb-2 font-display text-sm font-bold uppercase tracking-[0.18em] text-cream/45 transition;
+}
+.jsf .tab-btn--on {
+    @apply border-neon text-cream;
+}
+/* Hero: foto di sfondo (caricata dal pannello), grana e vignettatura da pellicola */
+.jsf .hero-photo {
+    @apply pointer-events-none absolute inset-0 bg-cover bg-center opacity-60;
+    animation: hero-kenburns 28s ease-in-out infinite alternate;
+    filter: saturate(0.6) contrast(1.1);
+}
+.jsf .hero-photo::after {
+    content: '';
+    @apply absolute inset-0;
+    background:
+        linear-gradient(180deg, rgba(5, 10, 22, 0.45) 0%, rgba(5, 10, 22, 0.1) 45%, #050a16 100%),
+        linear-gradient(90deg, rgba(5, 10, 22, 0.8) 0%, rgba(5, 10, 22, 0.2) 60%, transparent 100%);
+}
+.jsf .hero-grain {
+    @apply pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: hero-grain 0.9s steps(4) infinite;
+}
+.jsf .hero-vignette {
+    @apply pointer-events-none absolute inset-0;
+    background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(2, 5, 12, 0.75) 100%);
+}
+}
+@keyframes hero-kenburns {
+    from {
+        transform: scale(1.05) translate3d(0, 0, 0);
+    }
+    to {
+        transform: scale(1.15) translate3d(-2%, -1.5%, 0);
+    }
+}
+@keyframes hero-grain {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-3%, 2%); }
+    50% { transform: translate(2%, -3%); }
+    75% { transform: translate(-1%, 3%); }
+    100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .jsf .hero-photo,
+    .jsf .hero-grain {
+        animation: none;
+    }
+}
+.jsf .beat-hero-cover {
+    box-shadow: 0 30px 80px -30px rgba(76, 141, 255, 0.55);
+}

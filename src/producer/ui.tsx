@@ -307,3 +307,26 @@ export const EqBars = ({ playing }: { playing: boolean }) => (
         <i />
     </span>
 );
+
+// Copertina del beat: l'artwork caricato dal pannello oppure una copertina grafica generata dall'onda del beat
+export function BeatCover({ beat, className = 'h-12 w-12', label = true }: { beat: { title: string; artwork?: string | null; peaks: number[]; tags: string[] }; className?: string; label?: boolean }) {
+    if (beat.artwork) return <img src={beat.artwork} alt={`Artwork di ${beat.title}`} loading="lazy" className={`beat-cover object-cover ${className}`} />;
+    const n = 24;
+    const step = Math.max(1, Math.floor(beat.peaks.length / n));
+    const bars = Array.from({ length: n }, (_, i) => Math.max(0.12, beat.peaks[i * step] ?? 0.3));
+    return (
+        <span className={`beat-cover beat-cover--gen ${className}`} aria-hidden="true">
+            <svg viewBox="0 0 48 48" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-1/2 w-full">
+                {bars.map((v, i) => (
+                    <rect key={i} x={i * 2 + 0.3} y={48 - v * 40} width="1.3" height={v * 40} rx="0.6" fill="currentColor" opacity={0.25 + v * 0.45} />
+                ))}
+            </svg>
+            {label && (
+                <span className="absolute inset-0 flex flex-col gap-[0.25em] p-[9%]">
+                    <span className="font-display text-[0.55em] font-bold uppercase leading-[0.95] text-cream">{beat.title}</span>
+                    <span className="font-display text-[0.18em] font-bold uppercase tracking-[0.3em] text-neon">prod. JSF</span>
+                </span>
+            )}
+        </span>
+    );
+}
