@@ -1,5 +1,8 @@
+import Link from 'next/link';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { beats, contactLinks, genres, formatPrice, formatTime, licenses, producer, services, type Beat } from './data';
+import { contactLinks, genres, formatPrice, formatTime, producer, services, type Beat } from './data';
+import { useCatalog } from './catalog';
+import { CartButton, useAddToCart, useCart } from './cart';
 import { FireProgress, HeroVisualizer, useBass, useSpotlight } from './motion';
 import { usePlayer } from './player';
 import {
@@ -20,11 +23,11 @@ import {
 } from './ui';
 
 const navLinks = [
-    { href: '#beat', label: 'Beat' },
-    { href: '#licenze', label: 'Licenze' },
-    { href: '#servizi', label: 'Servizi' },
+    { href: '/#beat', label: 'Beat' },
+    { href: '/#licenze', label: 'Licenze' },
+    { href: '/#servizi', label: 'Servizi' },
     { href: '#chi-sono', label: 'Chi sono' },
-    { href: '#contatti', label: 'Contatti' }
+    { href: '/#contatti', label: 'Contatti' }
 ];
 
 export function Nav() {
@@ -41,30 +44,34 @@ export function Nav() {
             className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled || open ? 'bg-ink/90 backdrop-blur border-b border-cream/10' : ''}`}
         >
             <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-                <a href="#top" className="flex items-center gap-3" aria-label={`${producer.name} – home`}>
+                <Link href="/#top" className="flex items-center gap-3" aria-label={`${producer.name} – home`}>
                     <img src="/images/jsf/monogram.png" alt="" className="h-8 w-auto" />
                     <span className="hidden font-display text-sm font-bold uppercase tracking-[0.2em] text-cream sm:block">{producer.name}</span>
-                </a>
+                </Link>
                 <div className="hidden items-center gap-8 md:flex">
                     {navLinks.map((l) => (
-                        <a key={l.href} href={l.href} className="nav-link">
+                        <Link key={l.href} href={l.href} className="nav-link">
                             {l.label}
-                        </a>
+                        </Link>
                     ))}
-                    <a href="#contatti" className="btn-neon !py-2 !px-4 text-xs">
+                    <Link href="/#contatti" className="btn-neon !py-2 !px-4 text-xs">
                         Beat su misura
-                    </a>
+                    </Link>
+                    <CartButton />
                 </div>
-                <button className="p-2 text-cream md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
-                    {open ? <CloseIcon className="h-6 w-6" /> : <span className="block h-0.5 w-6 bg-cream shadow-[0_7px_0_#fbf5e0,0_-7px_0_#fbf5e0]" />}
-                </button>
+                <div className="flex items-center gap-1 md:hidden">
+                    <CartButton />
+                    <button className="p-2 text-cream" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
+                        {open ? <CloseIcon className="h-6 w-6" /> : <span className="block h-0.5 w-6 bg-cream shadow-[0_7px_0_#fbf5e0,0_-7px_0_#fbf5e0]" />}
+                    </button>
+                </div>
             </nav>
             {open && (
                 <div className="flex flex-col gap-1 border-t border-cream/10 px-4 pb-6 pt-2 md:hidden">
                     {navLinks.map((l) => (
-                        <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3 font-display text-2xl font-bold uppercase text-cream">
+                        <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3 font-display text-2xl font-bold uppercase text-cream">
                             {l.label}
-                        </a>
+                        </Link>
                     ))}
                 </div>
             )}
@@ -74,6 +81,7 @@ export function Nav() {
 
 export function Hero() {
     const { toggle, current, playing } = usePlayer();
+    const { beats, licenses, home } = useCatalog();
     const featured = beats.find((b) => b.featured) ?? beats[0];
     const isOn = current?.slug === featured.slug && playing;
     const ref = useSpotlight<HTMLElement>();
@@ -86,7 +94,7 @@ export function Hero() {
             <div className="relative mx-auto grid w-full max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-16">
                 <div className="hero-content order-2 md:order-1">
                     <p className="intro eyebrow mb-6" style={{ animationDelay: '0.1s' }}>
-                        <ExitArrow className="h-4 w-4 text-neon" /> Producer · {producer.city}
+                        <ExitArrow className="h-4 w-4 text-neon" /> {home.heroKicker}
                     </p>
                     <h1
                         className="intro font-display text-5xl font-bold uppercase leading-[0.95] text-cream sm:text-6xl lg:text-7xl"
@@ -99,7 +107,7 @@ export function Hero() {
                         </span>
                     </h1>
                     <p className="intro mt-5 max-w-md text-base text-cream/75 sm:mt-6 sm:text-lg" style={{ animationDelay: '0.35s' }}>
-                        Beat trap, hip hop, boom bap e philly pronti da registrare, licenze chiare e beat su misura per il tuo prossimo pezzo.
+                        {home.heroText}
                     </p>
                     <div className="intro mt-7 flex flex-wrap gap-3 sm:mt-10 sm:gap-4" style={{ animationDelay: '0.5s' }}>
                         <button onClick={() => toggle(featured)} className="btn-neon">
@@ -159,34 +167,123 @@ export function SectionTitle({ kicker, title, children }: { kicker: string; titl
     );
 }
 
+const Check = ({ on }: { on: boolean }) =>
+    on ? (
+        <span className="text-neon" aria-label="Incluso">
+            ✓
+        </span>
+    ) : (
+        <span className="text-cream/25" aria-label="Non incluso">
+            —
+        </span>
+    );
+
 export function Licenses() {
+    const { licenses } = useCatalog();
+    const perks = Array.from(new Set(licenses.flatMap((l) => l.perks)));
+    const formats: [string, string][] = [
+        ['mp3', 'MP3'],
+        ['wav', 'WAV'],
+        ['stems', 'Multitraccia (stems)']
+    ];
+    const hasDeliver = licenses.some((l) => l.deliver?.length);
     return (
         <section id="licenze" className="section">
             <SectionTitle kicker="Licenze" title="Scegli come usarlo">
                 Prezzi per singolo beat. Nessun limite di stream: scegli solo la qualità dei file. Su ogni licenza resta il tag del producer e il credit “prod.
                 JSF” è obbligatorio.
             </SectionTitle>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            {/* Tabella comparativa (tablet e desktop) */}
+            <div className="reveal hidden overflow-hidden border border-cream/10 md:block">
+                <table className="lic-table w-full text-left text-sm">
+                    <caption className="sr-only">Confronto licenze</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" className="w-[28%]">
+                                <span className="sr-only">Caratteristica</span>
+                            </th>
+                            {licenses.map((l) => (
+                                <th key={l.id} scope="col" className={l.highlight ? 'lic-hot' : ''}>
+                                    {l.highlight && <span className="lic-badge">Consigliata</span>}
+                                    <span className="block font-display text-lg font-bold uppercase text-cream">{l.name}</span>
+                                    <span className={`mt-1 block font-display font-bold text-neon ${l.price === null ? 'text-lg' : 'text-3xl'}`}>
+                                        {formatPrice(l.price)}
+                                    </span>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">File</th>
+                            {licenses.map((l) => (
+                                <td key={l.id} className={l.highlight ? 'lic-hot' : ''}>
+                                    {l.files}
+                                </td>
+                            ))}
+                        </tr>
+                        {hasDeliver &&
+                            formats.map(([k, label]) => (
+                                <tr key={k}>
+                                    <th scope="row">{label}</th>
+                                    {licenses.map((l) => (
+                                        <td key={l.id} className={l.highlight ? 'lic-hot' : ''}>
+                                            {l.price === null ? (
+                                                <span className="text-cream/60">Su accordo</span>
+                                            ) : (
+                                                <Check on={Boolean(l.deliver?.includes(k))} />
+                                            )}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        {perks.map((p) => (
+                            <tr key={p}>
+                                <th scope="row">{p}</th>
+                                {licenses.map((l) => (
+                                    <td key={l.id} className={l.highlight ? 'lic-hot' : ''}>
+                                        <Check on={l.perks.includes(p)} />
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                        <tr>
+                            <th scope="row">
+                                <span className="sr-only">Azione</span>
+                            </th>
+                            {licenses.map((l) => (
+                                <td key={l.id} className={l.highlight ? 'lic-hot' : ''}>
+                                    <a
+                                        href={l.price === null ? '#contatti' : '#beat'}
+                                        className={`${l.highlight ? 'btn-neon' : 'btn-ghost'} w-full justify-center !px-3 text-xs`}
+                                    >
+                                        {l.price === null ? 'Richiedi' : 'Scegli un beat'}
+                                    </a>
+                                </td>
+                            ))}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {/* Schede compatte (telefono) */}
+            <div className="grid gap-3 md:hidden">
                 {licenses.map((l, i) => (
-                    <div key={l.id} className={`reveal reveal--zoom license ${l.highlight ? 'license--hot' : ''}`} style={{ transitionDelay: `${i * 90}ms` }}>
-                        {l.highlight && (
-                            <span className="absolute -top-3 left-6 bg-neon px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ink">
-                                Più scelta
-                            </span>
-                        )}
-                        <h3 className="font-display text-xl font-bold uppercase text-cream">{l.name}</h3>
-                        <p className="mt-1 text-sm text-cream/50">{l.files}</p>
-                        <p className={`my-6 font-display text-4xl font-bold ${l.price === null ? 'text-2xl' : ''} text-neon`}>{formatPrice(l.price)}</p>
-                        <ul className="mb-8 flex flex-col gap-2 text-sm text-cream/80">
+                    <div key={l.id} className={`reveal license !p-5 ${l.highlight ? 'license--hot' : ''}`} style={{ transitionDelay: `${i * 70}ms` }}>
+                        {l.highlight && <span className="lic-badge !left-5">Consigliata</span>}
+                        <div className="flex items-baseline justify-between gap-3">
+                            <h3 className="font-display text-xl font-bold uppercase text-cream">{l.name}</h3>
+                            <p className={`font-display font-bold text-neon ${l.price === null ? 'text-base' : 'text-2xl'}`}>{formatPrice(l.price)}</p>
+                        </div>
+                        <p className="mt-1 text-sm text-cream/65">{l.files}</p>
+                        <ul className="mt-3 grid gap-1 text-[13px] text-cream/80">
                             {l.perks.map((p) => (
                                 <li key={p} className="flex gap-2">
                                     <span className="text-neon">▸</span> {p}
                                 </li>
                             ))}
                         </ul>
-                        <a href="#beat" className={`mt-auto ${l.highlight ? 'btn-neon' : 'btn-ghost'} justify-center`}>
-                            Scegli un beat
-                        </a>
                     </div>
                 ))}
             </div>
@@ -317,6 +414,11 @@ function Released() {
 }
 
 export function About() {
+    const { home } = useCatalog();
+    const story = home.aboutText
+        .split(/\n\s*\n/)
+        .map((p) => p.trim())
+        .filter(Boolean);
     return (
         <section id="chi-sono" className="section">
             <div className="grid items-center gap-12 md:grid-cols-2">
@@ -330,18 +432,34 @@ export function About() {
                     </span>
                 </div>
                 <div>
-                    <SectionTitle kicker="Chi sono" title={producer.name} />
+                    <SectionTitle kicker="Chi sono" title={home.aboutTitle || producer.name} />
                     {/* TODO: sostituisci con la tua bio reale (città, anni di produzione, artisti, placement) */}
-                    <div className="-mt-6 flex flex-col gap-4 text-lg text-cream/70">
-                        <p>
-                            Sono Jacopo, in arte <strong className="text-cream">{producer.name}</strong>. Produco beat trap, hip hop, boom bap e philly con un
-                            obiettivo semplice: farti uscire di testa al primo ascolto.
-                        </p>
-                        <p>
-                            808 che spingono, melodie scure e bounce che resta in testa. Lavoro con artisti emergenti e non: dal beat in licenza al pezzo
-                            costruito da zero insieme.
-                        </p>
+                    <div className="-mt-6 flex flex-col gap-4 text-lg text-cream/75">
+                        {story.length ? (
+                            story.map((p, i) => <p key={i}>{p}</p>)
+                        ) : (
+                            <>
+                                <p>
+                                    Sono Jacopo, in arte <strong className="text-cream">{producer.name}</strong>. Produco beat trap, hip hop, boom bap e philly
+                                    con un obiettivo semplice: farti uscire di testa al primo ascolto.
+                                </p>
+                                <p>
+                                    808 che spingono, melodie scure e bounce che resta in testa. Lavoro con artisti emergenti e non: dal beat in licenza al
+                                    pezzo costruito da zero insieme.
+                                </p>
+                            </>
+                        )}
                     </div>
+                    {(home.philosophy || home.movement) && (
+                        <figure className="mt-8 border-l-2 border-neon pl-5">
+                            {home.philosophy && (
+                                <blockquote className="font-display text-2xl font-bold uppercase leading-tight text-cream">«{home.philosophy}»</blockquote>
+                            )}
+                            {home.movement && (
+                                <figcaption className="mt-2 font-display text-xs font-bold uppercase tracking-[0.3em] text-neon">{home.movement}</figcaption>
+                            )}
+                        </figure>
+                    )}
                     <div className="mt-8 flex flex-wrap gap-3">
                         <a href="#contatti" className="btn-neon">
                             Lavoriamo insieme
@@ -477,6 +595,23 @@ export function Footer() {
                 </div>
                 <Socials />
             </div>
+            <nav
+                className="mx-auto mt-8 flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-2 text-xs uppercase tracking-wider text-cream/55 md:justify-start"
+                aria-label="Link legali"
+            >
+                <Link href="/condizioni-licenza/" className="hover:text-neon">
+                    Condizioni di licenza
+                </Link>
+                <Link href="/privacy/" className="hover:text-neon">
+                    Privacy
+                </Link>
+                <Link href="/cookie/" className="hover:text-neon">
+                    Cookie
+                </Link>
+                <Link href="/ordini/" className="hover:text-neon">
+                    I miei ordini
+                </Link>
+            </nav>
         </footer>
     );
 }
@@ -529,7 +664,11 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                         aria-label="Volume"
                     />
                 </label>
-                <button onClick={() => onBuy(current)} className="btn-buy ml-auto !px-2.5 !py-1.5 sm:ml-0 sm:!px-3 sm:!py-2" aria-label={`Acquista ${current.title}`}>
+                <button
+                    onClick={() => onBuy(current)}
+                    className="btn-buy ml-auto !px-2.5 !py-1.5 sm:ml-0 sm:!px-3 sm:!py-2"
+                    aria-label={`Acquista ${current.title}`}
+                >
                     <CartIcon />
                     <span>{formatPrice(current.priceFrom)}</span>
                 </button>
@@ -539,6 +678,9 @@ export function PlayerBar({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
 }
 
 export function LicenseModal({ beat, initial, onClose }: { beat: Beat | null; initial?: string; onClose: () => void }) {
+    const { licenses, live } = useCatalog();
+    const addToCart = useAddToCart();
+    const { has } = useCart();
     const [licenseId, setLicenseId] = useState('wav');
     // Se arrivi dalla scelta rapida di una licenza, parte già selezionata
     useEffect(() => {
@@ -556,6 +698,9 @@ export function LicenseModal({ beat, initial, onClose }: { beat: Beat | null; in
     }, [beat, onClose]);
     if (!beat) return null;
     const license = licenses.find((l) => l.id === licenseId) ?? licenses[0];
+    const buyable = Boolean(beat.buyable?.includes(license.id));
+    const inCart = has(beat.slug);
+    const exclusiveGone = license.price === null && beat.exclusiveAvailable === false;
     const message = `Ciao Jacopo! Vorrei la licenza ${license.name} (${formatPrice(license.price)}) per il beat "${beat.title}" (${beat.bpm} BPM, ${beat.key}).`;
     const links = contactLinks(message, `Licenza ${license.name} – ${beat.title}`);
     const copyAndOpenIg = async () => {
@@ -612,11 +757,38 @@ export function LicenseModal({ beat, initial, onClose }: { beat: Beat | null; in
                     </ul>
                 </div>
                 <div className="border-t border-cream/10 bg-ink px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-8 sm:pb-6 sm:pt-5">
+                    {buyable ? (
+                        <button
+                            onClick={() => {
+                                addToCart(beat, license.id);
+                                onClose();
+                            }}
+                            className="btn-neon mb-3 w-full justify-center"
+                        >
+                            <CartIcon /> {inCart?.license === license.id ? 'Già nel carrello · apri' : `Aggiungi al carrello · ${formatPrice(license.price)}`}
+                        </button>
+                    ) : (
+                        live &&
+                        license.price !== null && (
+                            <p className="mb-2.5 text-xs text-cream/60">
+                                Questa licenza per ora si acquista scrivendomi: ti rispondo con i file e il pagamento.
+                            </p>
+                        )
+                    )}
+                    {exclusiveGone && <p className="mb-2.5 text-xs text-amber-200">L’esclusiva di questo beat non è più disponibile.</p>}
                     <p className="mb-2.5 text-xs text-cream/65 sm:mb-4 sm:text-sm">
-                        <span className="font-bold text-cream">{license.name} · {formatPrice(license.price)}</span> — scrivimi dove preferisci, il messaggio è già pronto.
+                        <span className="font-bold text-cream">
+                            {license.name} · {formatPrice(license.price)}
+                        </span>{' '}
+                        — {buyable ? 'oppure scrivimi' : 'scrivimi'} dove preferisci, il messaggio è già pronto.
                     </p>
                     <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-                        <a href={links.whatsapp} target="_blank" rel="noreferrer" className="btn-neon justify-center !px-2 sm:!px-6">
+                        <a
+                            href={links.whatsapp}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`${buyable ? 'btn-ghost' : 'btn-neon'} justify-center !px-2 sm:!px-6`}
+                        >
                             <WhatsappIcon className="h-4 w-4" /> <span className="max-sm:text-[11px]">WhatsApp</span>
                         </a>
                         <button onClick={copyAndOpenIg} className="btn-ghost justify-center !px-2 sm:!px-6" title="Copia il messaggio e apre i DM">

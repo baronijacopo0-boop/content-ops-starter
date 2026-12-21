@@ -1,52 +1,60 @@
 import Head from 'next/head';
-import { useCallback, useState } from 'react';
-import { producer, type Beat } from '../producer/data';
-import { Marquee, ScrollFx, useReveal } from '../producer/motion';
-import { PlayerProvider } from '../producer/player';
+import type { GetServerSideProps } from 'next';
+import { producer, type Catalog } from '../producer/data';
+import { Marquee } from '../producer/motion';
 import { BeatStore } from '../producer/beatstore';
-import { PcIntro, introBootScript } from '../producer/intro';
-import { About, Contact, Footer, Hero, LicenseModal, Licenses, Nav, PlayerBar, Services } from '../producer/sections';
+import { introBootScript } from '../producer/intro';
+import { About, Contact, Hero, Licenses, Services } from '../producer/sections';
+import { useBuy } from '../producer/shell';
+import { Discography } from '../producer/discography';
+import { SeoHead } from '../producer/seo';
 
 const description = `${producer.name} (${producer.short}) – producer trap, hip hop, boom bap e philly. Ascolta i beat, scegli la licenza o richiedi un beat su misura.`;
 
 export default function Home() {
-    const [buying, setBuying] = useState<{ beat: Beat; license?: string } | null>(null);
-    const close = useCallback(() => setBuying(null), []);
-    const buy = useCallback((beat: Beat, license?: string) => setBuying({ beat, license }), []);
-    useReveal();
+    const buy = useBuy();
     return (
-        <PlayerProvider>
+        <>
+            <SeoHead title={`${producer.name} | Beat Trap, Hip Hop, Boom Bap & Philly`} description={description} path="/" />
             <Head>
-                <title>{`${producer.name} | Beat Trap, Hip Hop, Boom Bap & Philly`}</title>
-                <meta name="description" content={description} />
-                <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <meta name="theme-color" content="#050a16" />
-                <meta property="og:title" content={`${producer.name} | Beat Trap, Hip Hop, Boom Bap & Philly`} />
-                <meta property="og:description" content={description} />
-                <meta property="og:image" content="/images/jsf/icon-512.png" />
-                <meta property="og:type" content="website" />
-                <link rel="icon" href="/favicon.png" />
-                <link rel="apple-touch-icon" href="/images/jsf/apple-touch-icon.png" />
                 <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
             </Head>
-            <PcIntro />
-            <div className="jsf min-h-screen bg-ink font-body text-cream antialiased">
-                <ScrollFx />
-                <Nav />
-                <main>
-                    <Hero />
-                    <Marquee items={['Trap', 'Hip Hop', 'Boom Bap', 'Philly', 'prod. JSF', 'Beat su misura', 'Mix & Master']} />
-                    <div className="scene"><BeatStore onBuy={buy} /></div>
-                    <div className="scene"><Licenses /></div>
-                    <div className="scene"><Services /></div>
-                    <Marquee items={['Premi play', 'Sei fuori', 'Jacopo Sei Fuori', 'JSF', 'Premi play', 'Sei fuori']} />
-                    <div className="scene"><About /></div>
-                    <div className="scene"><Contact /></div>
-                </main>
-                <Footer />
-                <PlayerBar onBuy={buy} />
-                <LicenseModal beat={buying?.beat ?? null} initial={buying?.license} onClose={close} />
+            <Hero />
+            <Marquee items={['Trap', 'Hip Hop', 'Boom Bap', 'Philly', 'prod. JSF', 'Beat su misura', 'Mix & Master']} />
+            <div className="scene">
+                <BeatStore onBuy={buy} />
             </div>
-        </PlayerProvider>
+            <div className="scene">
+                <Discography />
+            </div>
+            <div className="scene">
+                <Licenses />
+            </div>
+            <div className="scene">
+                <Services />
+            </div>
+            <Marquee items={['Premi play', 'Sei fuori', 'Jacopo Sei Fuori', 'JSF', 'Premi play', 'Sei fuori']} />
+            <div className="scene">
+                <About />
+            </div>
+            <div className="scene">
+                <Contact />
+            </div>
+        </>
     );
 }
+Home.shell = true;
+
+export const getServerSideProps: GetServerSideProps<{ catalog: Catalog }> = async ({ res }) => {
+    const { getCatalog } = await import('../server/catalog');
+    let catalog: Catalog;
+    try {
+        catalog = await getCatalog();
+    } catch (e) {
+        console.error('[home] catalogo dal database non disponibile, uso quello di base', e);
+        const data = await import('../producer/data');
+        catalog = { beats: data.beats.map((b) => ({ ...b, buyable: [], exclusiveAvailable: true, artists: [] })), licenses: data.licenses, releases: [], live: false };
+    }
+    res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=300');
+    return { props: { catalog } };
+};

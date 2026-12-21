@@ -400,6 +400,51 @@
     .jsf .input {
         @apply border border-cream/15 bg-ink px-4 py-2.5 text-sm text-cream placeholder-cream/30 outline-none transition-colors focus:border-neon;
     }
+    .jsf .legal h2 {
+        @apply mb-3 mt-10 font-display text-xl font-bold uppercase text-cream;
+    }
+    .jsf .legal p {
+        @apply mb-4;
+    }
+    .jsf .legal ul {
+        @apply mb-4 flex list-disc flex-col gap-2 pl-5;
+    }
+    .jsf .legal a {
+        @apply text-neon underline;
+    }
+    .jsf .legal code {
+        @apply bg-cream/10 px-1 text-[13px];
+    }
+    .jsf .admin-table {
+        @apply w-full text-left text-sm;
+    }
+    .jsf .admin-table th {
+        @apply border-b border-cream/15 px-2 py-2 text-[11px] font-normal uppercase tracking-wider text-cream/55;
+    }
+    .jsf .admin-table td {
+        @apply border-b border-cream/10 px-2 py-2.5 align-middle text-cream/80;
+    }
+    .jsf .release-card {
+        @apply border border-cream/10 bg-[#060c1c] transition-colors hover:border-neon/50;
+    }
+    .jsf .skip-link {
+        @apply fixed left-3 top-3 z-[60] -translate-y-24 bg-neon px-4 py-2 font-display text-sm font-bold text-ink focus:translate-y-0;
+    }
+    .jsf .cart-btn {
+        @apply relative grid h-10 w-10 place-items-center text-cream transition-colors hover:text-neon;
+    }
+    .jsf .cart-count {
+        @apply absolute -right-0.5 -top-0.5 grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-neon px-1 text-[11px] font-bold text-ink;
+        animation: heart-pop 0.4s ease-out;
+    }
+    .jsf .drawer-in {
+        animation: drawer-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes drawer-in {
+        from {
+            transform: translateX(100%);
+        }
+    }
     .jsf .search-box {
         @apply flex items-center gap-2 border border-cream/15 bg-ink px-3 py-2.5 transition-colors focus-within:border-neon;
     }
@@ -508,6 +553,34 @@
     .jsf .license--hot {
         @apply border-neon/70;
         box-shadow: 0 0 40px rgba(76, 141, 255, 0.12);
+    }
+    .jsf .lic-table th,
+    .jsf .lic-table td {
+        @apply border-b border-cream/10 px-4 py-3 align-middle text-cream/80;
+    }
+    .jsf .lic-table thead th {
+        @apply relative pb-5 pt-8 align-bottom;
+    }
+    .jsf .lic-table tbody th {
+        @apply font-normal text-cream/65;
+    }
+    .jsf .lic-table td {
+        @apply text-center;
+    }
+    .jsf .lic-table thead th:not(:first-child) {
+        @apply text-center;
+    }
+    .jsf .lic-table tr:last-child > * {
+        @apply border-b-0 pb-6;
+    }
+    .jsf .lic-table .lic-hot {
+        background: rgba(76, 141, 255, 0.07);
+    }
+    .jsf .lic-badge {
+        @apply absolute left-1/2 top-2 -translate-x-1/2 bg-neon px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ink;
+    }
+    .jsf .license .lic-badge {
+        @apply -top-3 left-6 translate-x-0;
     }
     .jsf .license-opt {
         @apply border border-cream/15 p-3 text-left transition-colors hover:border-cream/40 sm:p-4;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
-import { beats, formatPrice, formatTime, genres, licenses, type Beat } from './data';
+import { formatPrice, formatTime, genres, type Beat } from './data';
+import { useCatalog } from './catalog';
 import { useBass } from './motion';
 import { usePlayer } from './player';
 import { SectionTitle } from './sections';
@@ -95,6 +96,7 @@ function BassGlow() {
 
 export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => void }) {
     const { current, playing, toggle, play, time, duration, seek } = usePlayer();
+    const { beats, licenses } = useCatalog();
     const { favs, toggle: toggleFav } = useFavorites();
     const [tag, setTag] = useState('Tutti');
     const [tempo, setTempo] = useState('all');
@@ -126,7 +128,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
         if (sort === 'bpm-asc') out.sort((a, b) => a.bpm - b.bpm);
         if (sort === 'bpm-desc') out.sort((a, b) => b.bpm - a.bpm);
         return out;
-    }, [tag, tempo, onlyFavs, favs, query, sort]);
+    }, [beats, tag, tempo, onlyFavs, favs, query, sort]);
 
     // Con un filtro di stile attivo mostro anche i beat che lo hanno come stile secondario
     const groups =
@@ -136,7 +138,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
               ? [{ genre: tag, items: list }]
               : [];
 
-    const counts = useMemo(() => Object.fromEntries(genres.map((g) => [g, beats.filter((b) => b.tags.includes(g)).length])), []);
+    const counts = useMemo(() => Object.fromEntries(genres.map((g) => [g, beats.filter((b) => b.tags.includes(g)).length])), [beats]);
     const filtersOn = tag !== 'Tutti' || tempo !== 'all' || onlyFavs || query !== '';
     const reset = () => {
         setTag('Tutti');

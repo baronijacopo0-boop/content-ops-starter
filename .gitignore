@@ -43,3 +43,6 @@ yarn-error.log*
 
 tmp*/out
 *.tsbuildinfo
+
+# file caricati dal pannello (beat originali, artwork)
+/storage

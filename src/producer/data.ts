@@ -1,4 +1,5 @@
 import waveforms from './waveforms.json';
+import type { HomeSettings } from './home';
 
 // ---------------------------------------------------------------------------
 // Configurazione del sito: modifica qui nome, contatti, beat, licenze e servizi.
@@ -10,7 +11,7 @@ export const producer = {
     short: 'JSF',
     tag: 'prod. JSF',
     tagline: 'Beat trap, hip hop, boom bap e philly. Premi play e sei fuori.',
-    city: 'Italia', // TODO: la tua città
+    city: 'Cantù',
     contacts: {
         email: 'baronijacopo0@gmail.com',
         instagram: 'jacoposeifuori',
@@ -36,6 +37,14 @@ export type Beat = {
     featured?: boolean;
     src: string;
     peaks: number[];
+    // Dal database (pannello admin)
+    artwork?: string | null;
+    artists?: string[];
+    description?: string | null;
+    plays?: number; // ascolti reali registrati dal sito
+    createdAt?: string;
+    buyable?: string[]; // licenze acquistabili online (i file originali sono stati caricati)
+    exclusiveAvailable?: boolean;
 };
 
 const beat = (b: Omit<Beat, 'src' | 'peaks'>): Beat => ({
@@ -76,6 +85,35 @@ export type License = {
     files: string;
     perks: string[];
     highlight?: boolean;
+    deliver?: string[]; // formati consegnati: mp3, wav, stems
+    tagged?: boolean;
+    terms?: string | null;
+};
+
+export type Release = {
+    slug: string;
+    title: string;
+    kind: 'ep' | 'single' | 'instrumental' | 'collab' | 'produced' | 'video' | 'upcoming';
+    artists: string;
+    cover: string | null;
+    description: string | null;
+    releaseDate: string | null;
+    tracklist: { title: string; feat?: string; duration?: string }[];
+    credits: string | null;
+    links: Record<string, string>;
+    videoUrl: string | null;
+};
+
+export type Catalog = { beats: Beat[]; licenses: License[]; releases: Release[]; live: boolean; home?: HomeSettings };
+
+export const releaseKinds: Record<Release['kind'], string> = {
+    ep: 'EP',
+    single: 'Singolo',
+    instrumental: 'Strumentale',
+    collab: 'Collaborazione',
+    produced: 'Prodotto da JSF',
+    video: 'Videoclip',
+    upcoming: 'Prossima uscita'
 };
 
 // Nessun limite di stream: si paga in base ai file. Il tag del producer resta sempre.

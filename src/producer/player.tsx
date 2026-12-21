@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { beats, type Beat } from './data';
+import { type Beat } from './data';
+import { useCatalog } from './catalog';
 
 type PlayerState = {
     current: Beat | null;
@@ -26,6 +27,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const [time, setTime] = useState(0);
     const [duration, setDuration] = useState(0);
     const [volume, setVolumeState] = useState(0.9);
+    const { beats } = useCatalog();
+    const beatsRef = useRef(beats);
+    beatsRef.current = beats;
     const currentRef = useRef<Beat | null>(null);
     currentRef.current = current;
     const analyserRef = useRef<AnalyserNode | null>(null);
@@ -77,8 +81,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
     const step = useCallback(
         (dir: 1 | -1) => {
-            const idx = beats.findIndex((b) => b.slug === currentRef.current?.slug);
-            play(beats[(idx + dir + beats.length) % beats.length]);
+            const list = beatsRef.current;
+            const idx = list.findIndex((b) => b.slug === currentRef.current?.slug);
+            if (list.length) play(list[(idx + dir + list.length) % list.length]);
         },
         [play]
     );
@@ -112,7 +117,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         (beat?: Beat) => {
             const audio = audioRef.current;
             if (!audio) return;
-            const target = beat ?? currentRef.current ?? beats[0];
+            const target = beat ?? currentRef.current ?? beatsRef.current[0];
+            if (!target) return;
             if (currentRef.current?.slug === target.slug && !audio.paused) audio.pause();
             else play(target);
         },
