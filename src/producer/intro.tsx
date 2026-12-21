@@ -54,12 +54,12 @@ export function PcIntro() {
                 <div className="pc">
                     <div className="pc-lid">
                         <div className="pc-lid-back">
-                            <img src="/images/jsf/monogram.png" alt="" />
+                            <img src="/images/jsf/monogram.webp" alt="" />
                         </div>
                         <div className="pc-screen">
                             <div className="pc-display">
                                 <div className="pc-boot">
-                                    <img src="/images/jsf/logo.png" alt="" className="pc-boot-logo" />
+                                    <img src="/images/jsf/logo.webp" alt="" className="pc-boot-logo" />
                                     <div className="pc-loader">
                                         <div className="pc-loader-top">
                                             <span>Caricamento</span>

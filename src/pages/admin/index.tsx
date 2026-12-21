@@ -27,7 +27,7 @@ function Login({ configured }: { configured: boolean }) {
     return (
         <div className="grid min-h-screen place-items-center px-4">
             <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4 border border-cream/10 bg-[#070e20] p-6">
-                <img src="/images/jsf/monogram.png" alt="JSF" className="h-10 w-auto self-start" />
+                <img src="/images/jsf/monogram-sm.webp" alt="JSF" className="h-10 w-auto self-start" />
                 <h1 className="font-display text-2xl font-bold uppercase">Area riservata</h1>
                 {!configured && <p className="text-sm text-amber-200">Pannello non ancora configurato sul server (variabili ADMIN_EMAIL, ADMIN_PASSWORD_HASH, SESSION_SECRET).</p>}
                 <label className="field">
@@ -78,7 +78,7 @@ export default function Admin({ authed, configured, db }: Props) {
                 <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
                     <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                            <img src="/images/jsf/monogram.png" alt="" className="h-8 w-auto" />
+                            <img src="/images/jsf/monogram-sm.webp" alt="" className="h-8 w-auto" />
                             <h1 className="font-display text-xl font-bold uppercase">Pannello JSF</h1>
                         </div>
                         <div className="flex gap-2">

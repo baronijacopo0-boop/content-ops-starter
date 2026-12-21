@@ -317,14 +317,12 @@ export function BeatCover({ beat, className = 'h-12 w-12', label = true }: { bea
     return (
         <span className={`beat-cover beat-cover--gen ${className}`} aria-hidden="true">
             <svg viewBox="0 0 48 48" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-1/2 w-full">
-                {bars.map((v, i) => (
-                    <rect key={i} x={i * 2 + 0.3} y={48 - v * 40} width="1.3" height={v * 40} rx="0.6" fill="currentColor" opacity={0.25 + v * 0.45} />
-                ))}
+                <path d={bars.map((v, i) => `M${i * 2 + 0.3} 48v-${(v * 40).toFixed(1)}h1.3V48z`).join('')} fill="currentColor" opacity="0.6" />
             </svg>
             {label && (
                 <span className="absolute inset-0 flex flex-col gap-[0.25em] p-[9%]">
                     <span className="font-display text-[0.55em] font-bold uppercase leading-[0.95] text-cream">{beat.title}</span>
-                    <span className="font-display text-[0.18em] font-bold uppercase tracking-[0.3em] text-neon">prod. JSF</span>
+                    <span className="font-display text-[max(0.18em,12px)] font-bold uppercase tracking-[0.3em] text-neon">prod. JSF</span>
                 </span>
             )}
         </span>

@@ -81,3 +81,28 @@ Le tabelle del database si creano da sole al primo avvio, con i 15 beat e le lic
   - cookie di sessione firmato (httpOnly, SameSite=Strict, 12 ore);
   - massimo 8 tentativi di accesso ogni 15 minuti;
   - controllo che le modifiche partano dal sito stesso (origine della richiesta).
+
+## Controlli automatici (dopo ogni pubblicazione)
+
+Dal computer, con il progetto scaricato:
+
+```bash
+BASE_URL=https://TUO-SITO npm run test:security   # sicurezza e SEO, non modifica nulla
+BASE_URL=https://TUO-SITO npm run test:smoke      # prova nel browser (serve: npm i -D playwright && npx playwright install chromium)
+```
+
+`test:security` verifica tra l'altro:
+
+- le intestazioni di sicurezza (CSP, anti-iframe, nosniff);
+- che il pannello admin non sia accessibile senza login e non sia indicizzato;
+- che i file originali e i link di download inventati non siano raggiungibili;
+- che il webhook Stripe rifiuti firme false;
+- che i prezzi li decida solo il server;
+- sitemap, robots, pagine dei beat e 404.
+
+## Cosa protegge il sito
+
+- **Content Security Policy:** gli script si caricano solo dal sito stesso. All'esterno sono ammessi solo i font Google, i video YouTube e la playlist Spotify.
+- **Pagamento:** i dati della carta si inseriscono solo sulle pagine di Stripe e non passano mai dal sito.
+- **Caricamenti dal pannello:** si accettano solo i formati previsti (mp3, wav, zip, jpg, png, webp), con un limite di dimensione.
+- **Limiti di richieste** su login, preventivo, pagamento, ricerca ordini, download e conteggio ascolti.

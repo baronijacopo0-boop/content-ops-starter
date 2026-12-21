@@ -4,7 +4,9 @@
     "scripts": {
         "dev": "next dev",
         "build": "next build",
-        "start": "next start"
+        "start": "next start",
+        "test:security": "node tests/security.mjs",
+        "test:smoke": "node tests/smoke.mjs"
     },
     "dependencies": {
         "@algolia/autocomplete-js": "^1.17.1",

@@ -32,16 +32,16 @@ export function BeatCard({ beat, isNew = false }: { beat: Beat; isNew?: boolean 
                 <Link href={beatPath(beat.slug)} className="truncate font-display text-lg font-bold uppercase text-cream hover:text-neon">
                     {beat.title}
                 </Link>
-                <p className="text-[11px] uppercase tracking-wider text-cream/50">
+                <p className="text-xs uppercase tracking-wider text-cream/50">
                     {beat.bpm} BPM · {beat.key} · {formatTime(beat.duration)}
                 </p>
-                <p className="text-[11px] uppercase tracking-wider text-neon/80">
+                <p className="text-xs uppercase tracking-wider text-neon">
                     {beat.tags[0]}
                     {beat.mood && ` · ${beat.mood}`}
                 </p>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                     <span className="font-display text-sm font-bold text-cream">da {formatPrice(beat.priceFrom)}</span>
-                    <Link href={beatPath(beat.slug)} className="text-[11px] uppercase tracking-wider text-cream/55 hover:text-neon">
+                    <Link href={beatPath(beat.slug)} className="text-xs uppercase tracking-wider text-cream/55 hover:text-neon">
                         Dettagli →
                     </Link>
                 </div>

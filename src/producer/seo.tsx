@@ -7,7 +7,7 @@ export function SeoHead({
     title,
     description,
     path,
-    image = '/images/jsf/icon-512.png',
+    image = '/images/jsf/og.jpg',
     type = 'website',
     noindex = false,
     jsonLd
@@ -35,6 +35,9 @@ export function SeoHead({
             <meta property="og:description" content={description} />
             <meta property="og:url" content={url} />
             <meta property="og:image" content={img} />
+            {image === '/images/jsf/og.jpg' && <meta property="og:image:width" content="1200" />}
+            {image === '/images/jsf/og.jpg' && <meta property="og:image:height" content="630" />}
+            <meta property="og:image:alt" content={title} />
             <meta property="og:type" content={type} />
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content={title} />

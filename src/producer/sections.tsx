@@ -45,7 +45,7 @@ export function Nav() {
         >
             <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
                 <Link href="/#top" className="flex items-center gap-3" aria-label={`${producer.name} – home`}>
-                    <img src="/images/jsf/monogram.png" alt="" className="h-8 w-auto" />
+                    <img src="/images/jsf/monogram-sm.webp" alt="" width="44" height="32" className="h-8 w-auto" />
                     <span className="hidden font-display text-sm font-bold uppercase tracking-[0.2em] text-cream sm:block">{producer.name}</span>
                 </Link>
                 <div className="hidden items-center gap-8 md:flex">
@@ -140,7 +140,7 @@ export function Hero() {
                 </div>
                 <div className="hero-logo intro-logo order-1 flex justify-center md:order-2">
                     <div className="logo-float w-28 sm:w-44 md:w-full md:max-w-xs">
-                        <img src="/images/jsf/logo.png" alt={`Logo ${producer.name}`} className="logo-beat w-full" />
+                        <img src="/images/jsf/logo.webp" alt={`Logo ${producer.name}`} width="800" height="882" fetchPriority="high" className="logo-beat h-auto w-full" />
                     </div>
                 </div>
             </div>
@@ -433,7 +433,7 @@ export function About() {
                         </div>
                     ) : (
                         <div className="absolute inset-3 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(76,141,255,0.18),transparent_65%)]">
-                            <img src="/images/jsf/monogram.png" alt="" className="parallax w-2/3" data-parallax="0.12" />
+                            <img src="/images/jsf/monogram.webp" alt="" width="600" height="441" loading="lazy" className="parallax h-auto w-2/3" data-parallax="0.12" />
                         </div>
                     )}
                     <span className="absolute -bottom-3 -right-3 bg-neon px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
@@ -597,7 +597,7 @@ export function Footer() {
         <footer className="border-t border-cream/10 px-4 pb-32 pt-12 sm:px-6">
             <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 md:flex-row">
                 <div className="flex items-center gap-4">
-                    <img src="/images/jsf/monogram.png" alt="" className="h-10 w-auto" />
+                    <img src="/images/jsf/monogram-sm.webp" alt="" width="54" height="40" loading="lazy" className="h-10 w-auto" />
                     <p className="text-sm text-cream/50">
                         © {new Date().getFullYear()} {producer.name}. Tutti i diritti riservati.
                     </p>

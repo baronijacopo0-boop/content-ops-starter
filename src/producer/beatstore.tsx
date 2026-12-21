@@ -437,7 +437,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                             </div>
                                             <div className="hidden w-44 justify-end gap-1.5 xl:flex">
                                                 {b.tags.slice(1).map((t) => (
-                                                    <span key={t} className="tag !text-neon/80">
+                                                    <span key={t} className="tag !text-neon">
                                                         #{t.toLowerCase()}
                                                     </span>
                                                 ))}
@@ -464,7 +464,7 @@ export function BeatStore({ onBuy }: { onBuy: (b: Beat, license?: string) => voi
                                             >
                                                 <CartIcon className="hidden h-4 w-4 sm:block" />
                                                 <span className="text-[13px] sm:text-sm">
-                                                    <span className="mr-1 text-[10px] font-normal uppercase tracking-wider text-neon/70 sm:hidden">da</span>
+                                                    <span className="mr-1 text-[10px] font-normal uppercase tracking-wider text-neon sm:hidden">da</span>
                                                     {formatPrice(b.priceFrom)}
                                                 </span>
                                             </button>

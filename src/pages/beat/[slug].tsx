@@ -45,7 +45,7 @@ export default function BeatPage({ slug }: { slug: string }) {
     const description =
         beat.description?.slice(0, 155) ||
         `${beat.title}: beat ${beat.tags.join(' / ').toLowerCase()} a ${beat.bpm} BPM in ${beat.key}${beat.mood ? `, mood ${beat.mood.toLowerCase()}` : ''}. Ascolta l'anteprima e scegli la licenza. prod. JSF.`;
-    const image = beat.artwork || '/images/jsf/icon-512.png';
+    const image = beat.artwork || '/images/jsf/og.jpg';
     const offers = priced
         .filter((l) => buyable.includes(l.id))
         .map((l) => ({ '@type': 'Offer', name: `Licenza ${l.name}`, price: (l.price as number).toFixed(2), priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: `${SITE}${path}` }));
@@ -188,9 +188,9 @@ export default function BeatPage({ slug }: { slug: string }) {
                             <div key={l.id} className={`quick-lic flex flex-col ${l.highlight ? 'quick-lic--hot' : ''}`}>
                                 <span className="block font-display text-sm font-bold uppercase text-cream">{l.name}</span>
                                 <span className="block font-display text-xl font-bold text-neon">{formatPrice(l.price)}</span>
-                                <span className="mt-1 block flex-1 text-[11px] leading-snug text-cream/50">{l.files}</span>
+                                <span className="mt-1 block flex-1 text-xs leading-snug text-cream/50">{l.files}</span>
                                 {soldOut ? (
-                                    <span className="mt-3 text-[11px] uppercase tracking-wider text-cream/40">Non più disponibile</span>
+                                    <span className="mt-3 text-xs uppercase tracking-wider text-cream/40">Non più disponibile</span>
                                 ) : online ? (
                                     <button onClick={() => addToCart(beat, l.id)} className="btn-neon mt-3 !px-3 !py-2 text-xs" disabled={inCart}>
                                         {inCart ? 'Nel carrello' : 'Aggiungi al carrello'}
@@ -204,7 +204,7 @@ export default function BeatPage({ slug }: { slug: string }) {
                         );
                     })}
                 </div>
-                <p className="mt-3 text-xs text-cream/45">
+                <p className="mt-3 text-xs text-cream/60">
                     Dettagli d&apos;uso nelle{' '}
                     <Link href="/condizioni-licenza/" className="underline hover:text-neon">
                         condizioni di licenza
