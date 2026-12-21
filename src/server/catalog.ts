@@ -5,6 +5,7 @@ import { beats as seedBeats, licenses as seedLicenses } from '../producer/data';
 import { dbConfigured, json, query } from './db';
 import { privatePath } from './storage';
 import { homeDefaults, type HomeSettings } from '../producer/home';
+import { stripeConfigured } from './stripe';
 
 export type { Catalog };
 
@@ -33,7 +34,9 @@ export const toLicense = (r: LicenseRow): License => ({
 // Un formato è vendibile solo se il file originale esiste davvero nello storage privato
 export const fileExists = (rel?: string) => Boolean(rel) && fs.existsSync(privatePath(rel as string));
 
+// Senza Stripe configurato non si vende online: il sito propone il contatto diretto
 export function buyableLicenses(files: Record<string, string>, licenses: License[]) {
+    if (!stripeConfigured()) return [];
     return licenses
         .filter((l) => l.price !== null && (l.deliver?.length ?? 0) > 0 && l.deliver!.every((k) => fileExists(files[k])))
         .map((l) => l.id);
