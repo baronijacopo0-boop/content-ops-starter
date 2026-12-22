@@ -64,7 +64,8 @@ await check('login con password sbagliata rifiutato', async () => {
 await check('file originali e percorsi fuori cartella non raggiungibili', async () => {
     for (const p of ['/media/../private/x', '/media/..%2f..%2fpackage.json', '/media/%2e%2e/%2e%2e/.env.local', '/api/media/..%2f..%2f.env.local', '/storage/private/']) {
         const r = await req(p);
-        expect(r.status === 404 || r.status === 400 || r.status === 308, `${p} → ${r.status}`);
+        // 403 = bloccato prima ancora del sito dal firewall dell'hosting
+        expect([400, 403, 404, 308].includes(r.status), `${p} → ${r.status}`);
         if (r.status === 308) {
             const r2 = await req(r.headers.get('location'));
             expect(r2.status === 404 || r2.status === 400, `${p} (dopo redirect) → ${r2.status}`);
@@ -87,6 +88,8 @@ await check('prezzi decisi dal server (il prezzo inviato dal browser viene ignor
     if (r.status === 503) return; // negozio non ancora attivo: niente da verificare
     const d = await r.json();
     if (r.status === 400) return expect(d.error, 'errore senza messaggio');
+    // licenza non acquistabile online (Stripe non configurato o file non caricati): nessuna riga a pagamento
+    if (d.lines?.length === 0) return expect(d.errors?.length > 0 && d.totalCents === 0, 'preventivo vuoto senza spiegazione');
     expect(r.status === 200, `stato ${r.status}`);
     const total = d.total_cents ?? d.totalCents ?? d.total;
     expect(total === undefined || total >= 50, `totale sospetto: ${JSON.stringify(d).slice(0, 200)}`);
@@ -115,8 +118,11 @@ await check('ricerca ordini: email non valida rifiutata', async () => {
 await check('SEO: sitemap, robots, pagina beat, 404', async () => {
     const s = await req('/sitemap.xml');
     expect(s.status === 200 && (await s.text()).includes('/beat/'), 'sitemap senza beat');
-    const rb = await (await req('/robots.txt')).text();
-    expect(rb.includes('Disallow: /admin/') && rb.includes('Sitemap:'), 'robots incompleto');
+    // Sui domini temporanei *.hostingersite.com il robots.txt lo impone Hostinger (niente Google): controllo solo sul dominio vero
+    if (!new URL(BASE).hostname.endsWith('.hostingersite.com')) {
+        const rb = await (await req('/robots.txt')).text();
+        expect(rb.includes('Disallow: /admin/') && rb.includes('Sitemap:'), 'robots incompleto');
+    }
     const b = await req('/beat/sei-fuori/');
     const html = await b.text();
     expect(b.status === 200 && html.includes('MusicRecording') && html.includes('rel="canonical"'), 'pagina beat senza dati strutturati o canonical');

@@ -4,6 +4,31 @@ Il sito ora è un'app **Node.js** (Next.js), non più solo pagine statiche. Serv
 
 Finché questi passaggi non sono fatti, il sito online resta la versione statica attuale.
 
+## Stato attuale
+
+- **Sito di prova (Node.js):** https://popular-lawngreen-duck-20.hostingersite.com
+  - Database MySQL `u378303722_jsfshop` collegato.
+  - Cartella dei file: `/home/u378303722/jsf-storage`.
+  - Pannello `/admin` attivo.
+- **Sito pubblico attuale:** https://teal-eland-477862.hostingersite.com. È ancora la versione statica e non è stato toccato.
+- **Manca:**
+  - le chiavi Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`);
+  - l'email per le licenze (`SMTP_*`, `MAIL_FROM`).
+
+  Finché mancano, il sito propone il contatto diretto al posto dell'acquisto online.
+
+**Come aggiungere le chiavi:** hPanel → Siti web → popular-lawngreen-duck-20 → Node.js → Variabili d'ambiente. **Aggiungi** le nuove variabili, senza cancellare quelle esistenti, e salva: l'app si riavvia da sola.
+
+**Email senza dominio:** con un indirizzo Gmail usa una *password per le app*. Si crea in Account Google → Sicurezza → Verifica in due passaggi → Password per le app. Valori:
+
+| Variabile | Valore |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `465` |
+| `SMTP_USER` | il tuo indirizzo Gmail |
+| `SMTP_PASS` | la password per le app (non quella normale di Gmail) |
+| `MAIL_FROM` | `Jacopo Sei Fuori <il-tuo-indirizzo-gmail>` |
+
 ## 1. Hostinger: app Node.js e database
 
 1. **Siti web → Aggiungi sito → App Node.js**. Collega questo repository GitHub (branch `claude/peaceful-goldberg-7xnqqx`) oppure carica il progetto.
