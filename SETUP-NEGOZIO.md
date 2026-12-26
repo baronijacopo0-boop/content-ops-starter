@@ -6,18 +6,19 @@ Finché questi passaggi non sono fatti, il sito online resta la versione statica
 
 ## Stato attuale
 
-- **Sito di prova (Node.js):** https://popular-lawngreen-duck-20.hostingersite.com
+- **Sito pubblico (Node.js):** https://teal-eland-477862.hostingersite.com
   - Database MySQL `u378303722_jsfshop` collegato.
   - Cartella dei file: `/home/u378303722/jsf-storage`.
   - Pannello `/admin` attivo.
-- **Sito pubblico attuale:** https://teal-eland-477862.hostingersite.com. È ancora la versione statica e non è stato toccato.
+- **Sito di prova:** https://popular-lawngreen-duck-20.hostingersite.com. Usa lo stesso database e la stessa cartella dei file.
+- **Webhook Stripe:** `https://teal-eland-477862.hostingersite.com/api/stripe/webhook/`
 - **Manca:**
   - le chiavi Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`);
   - l'email per le licenze (`SMTP_*`, `MAIL_FROM`).
 
   Finché mancano, il sito propone il contatto diretto al posto dell'acquisto online.
 
-**Come aggiungere le chiavi:** hPanel → Siti web → popular-lawngreen-duck-20 → Node.js → Variabili d'ambiente. **Aggiungi** le nuove variabili, senza cancellare quelle esistenti, e salva: l'app si riavvia da sola.
+**Come aggiungere le chiavi:** hPanel → Siti web → teal-eland-477862 → Node.js → Variabili d'ambiente. **Aggiungi** le nuove variabili, senza cancellare quelle esistenti, e salva: l'app si riavvia da sola.
 
 **Email senza dominio:** con un indirizzo Gmail usa una *password per le app*. Si crea in Account Google → Sicurezza → Verifica in due passaggi → Password per le app. Valori:
 
